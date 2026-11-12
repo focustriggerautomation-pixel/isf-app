@@ -1,0 +1,177 @@
+name: Set up AI Help Desk
+
+# One-off (and every 90 days) setup of the in-app AI Help Desk's secrets on the development
+# Supabase project, so no secret value is ever typed into a chat, a file or the repository:
+#
+#   HELPDESK_SERVICE_KEY  JWT for the `helpdesk_service` database role (helpdesk.* only), signed
+#                         here with SUPABASE_JWT_SECRET; valid 90 days, so run this again to renew.
+#   HELPDESK_PACK_SECRET  signs the Help Desk content packs (api builds, helpdesk verifies).
+#                         Generated once; kept on later runs unless "rotate_pack_secret" is ticked.
+#   HELPDESK_OPS_SECRET   lets the database ask helpdesk-ops to activate a new pack. Generated on
+#                         every run and written, with the helpdesk-ops URL, to the database Vault
+#                         (`helpdesk_ops_secret`, `helpdesk_ops_url`) in the same run.
+#
+# Values are generated on the runner, masked in the log, sent to Supabase and never printed.
+# WhatsApp has its own workflow (whatsapp-setup.yml), run after this one.
+#
+# Needs three repository secrets (Settings → Secrets and variables → Actions):
+#   SUPABASE_ACCESS_TOKEN  personal access token; needs permission to write Edge Function secrets
+#                          and project settings (exposed schemas), and to run database queries
+#                          (for the Vault entries)
+#   SUPABASE_PROJECT_REF   the project reference
+#   SUPABASE_JWT_SECRET    Supabase dashboard → Project Settings → JWT Keys → Legacy JWT secret
+#
+# After it succeeds: Super Admin → Content → AI Help Desk → rebuild, then ask a question in the app.
+on:
+  workflow_dispatch:
+    inputs:
+      rotate_pack_secret:
+        description: 'Replace the pack signing secret (rebuild the Help Desk pack afterwards)'
+        type: boolean
+        default: false
+
+concurrency:
+  group: helpdesk-setup
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    name: Set the Help Desk secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      SUPABASE_JWT_SECRET: ${{ secrets.SUPABASE_JWT_SECRET }}
+    steps:
+      - name: Check the repository secrets
+        run: |
+          missing=""
+          [ -n "$SUPABASE_ACCESS_TOKEN" ] || missing="$missing SUPABASE_ACCESS_TOKEN"
+          [ -n "$SUPABASE_PROJECT_REF" ] || missing="$missing SUPABASE_PROJECT_REF"
+          [ -n "$SUPABASE_JWT_SECRET" ] || missing="$missing SUPABASE_JWT_SECRET"
+          if [ -n "$missing" ]; then
+            echo "::error::Add these repository secrets first:$missing (see the comments at the top of helpdesk-setup.yml)."
+            exit 1
+          fi
+          if [ "${#SUPABASE_JWT_SECRET}" -lt 32 ]; then
+            echo "::error::SUPABASE_JWT_SECRET is shorter than 32 characters; copy the Legacy JWT secret from the dashboard."
+            exit 1
+          fi
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1
+        with:
+          version: 2.122.0
+      - name: Generate the values
+        id: values
+        env:
+          ROTATE_PACK_SECRET: ${{ inputs.rotate_pack_secret }}
+        run: |
+          set -euo pipefail
+          umask 077
+          envfile="$RUNNER_TEMP/helpdesk.env"
+          : > "$envfile"
+
+          # Service key: HS256 JWT for the helpdesk_service role, valid 90 days.
+          service_key=$(node -e '
+            const { createHmac } = require("node:crypto");
+            const b64 = (v) => Buffer.from(typeof v === "string" ? v : JSON.stringify(v)).toString("base64url");
+            const now = Math.floor(Date.now() / 1000);
+            const head = b64({ alg: "HS256", typ: "JWT" });
+            const body = b64({ iss: "supabase", role: "helpdesk_service", iat: now, exp: now + 90 * 86400 });
+            const sig = createHmac("sha256", process.env.SUPABASE_JWT_SECRET).update(head + "." + body).digest("base64url");
+            process.stdout.write(head + "." + body + "." + sig);
+          ')
+          echo "::add-mask::$service_key"
+          echo "HELPDESK_SERVICE_KEY=$service_key" >> "$envfile"
+
+          # Pack secret: only when missing, or when rotation was asked for.
+          if supabase secrets list --project-ref "$SUPABASE_PROJECT_REF" | grep -q 'HELPDESK_PACK_SECRET' \
+             && [ "$ROTATE_PACK_SECRET" != "true" ]; then
+            echo "HELPDESK_PACK_SECRET already set; keeping it."
+          else
+            pack_secret=$(openssl rand -hex 32)
+            echo "::add-mask::$pack_secret"
+            echo "HELPDESK_PACK_SECRET=$pack_secret" >> "$envfile"
+            echo "HELPDESK_PACK_SECRET will be set (new value)."
+          fi
+
+          ops_secret=$(openssl rand -hex 32)
+          echo "::add-mask::$ops_secret"
+          echo "HELPDESK_OPS_SECRET=$ops_secret" >> "$envfile"
+          printf '%s' "$ops_secret" > "$RUNNER_TEMP/ops.secret"
+      - name: Set the Edge Function secrets
+        run: supabase secrets set --project-ref "$SUPABASE_PROJECT_REF" --env-file "$RUNNER_TEMP/helpdesk.env"
+      - name: Expose the Help Desk schemas to the data API
+        # The Help Desk reads helpdesk.* with its scoped key, and the app calls helpdesk_api.lookup;
+        # clients have no rights in either schema (revoked in the migrations). Existing schemas are kept.
+        run: |
+          set -euo pipefail
+          api="https://api.supabase.com/v1/projects/${SUPABASE_PROJECT_REF}/postgrest"
+          status=$(curl -sS -o "$RUNNER_TEMP/postgrest.json" -w '%{http_code}' "$api" \
+            -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}")
+          if [ "$status" != 200 ]; then
+            echo "::error::Reading the data API settings failed (HTTP $status). The token may need permission to read and write project settings."
+            cat "$RUNNER_TEMP/postgrest.json"; echo
+            exit 1
+          fi
+          current=$(jq -r '.db_schema' "$RUNNER_TEMP/postgrest.json")
+          wanted="$current"
+          for s in helpdesk_api helpdesk; do
+            case ",${wanted// /}," in *",$s,"*) ;; *) wanted="$wanted,$s" ;; esac
+          done
+          if [ "$wanted" = "$current" ]; then
+            echo "Data API already exposes: $current"
+            exit 0
+          fi
+          status=$(curl -sS -o "$RUNNER_TEMP/postgrest.json" -w '%{http_code}' -X PATCH "$api" \
+            -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" -H 'Content-Type: application/json' \
+            --data "$(jq -n --arg s "$wanted" '{db_schema: $s}')")
+          if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then
+            echo "::error::Updating the exposed schemas failed (HTTP $status). Add helpdesk_api and helpdesk under Project Settings → Data API → Exposed schemas instead."
+            cat "$RUNNER_TEMP/postgrest.json"; echo
+            exit 1
+          fi
+          echo "Data API now exposes: $wanted"
+      - name: Write the Vault entries
+        run: |
+          set -euo pipefail
+          ops_secret=$(cat "$RUNNER_TEMP/ops.secret")
+          ops_url="https://${SUPABASE_PROJECT_REF}.supabase.co/functions/v1/helpdesk-ops"
+          # Both values are hex or a fixed URL shape, so they are safe inside SQL string literals.
+          case "$ops_secret" in *[!0-9a-f]*) echo "::error::Unexpected secret format."; exit 1 ;; esac
+          case "$SUPABASE_PROJECT_REF" in *[!a-z0-9]*) echo "::error::Unexpected project ref format."; exit 1 ;; esac
+          sql="do \$\$
+          declare i uuid;
+          begin
+            select id into i from vault.secrets where name = 'helpdesk_ops_secret';
+            if i is null then perform vault.create_secret('${ops_secret}', 'helpdesk_ops_secret');
+            else perform vault.update_secret(i, '${ops_secret}'); end if;
+            select id into i from vault.secrets where name = 'helpdesk_ops_url';
+            if i is null then perform vault.create_secret('${ops_url}', 'helpdesk_ops_url');
+            else perform vault.update_secret(i, '${ops_url}'); end if;
+          end \$\$;"
+          body=$(jq -n --arg q "$sql" '{query: $q}')
+          status=$(curl -sS -o "$RUNNER_TEMP/vault.out" -w '%{http_code}' -X POST \
+            "https://api.supabase.com/v1/projects/${SUPABASE_PROJECT_REF}/database/query" \
+            -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" -H 'Content-Type: application/json' \
+            --data-binary @- <<< "$body")
+          if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then
+            echo "::error::Writing the Vault entries failed (HTTP $status). If it says a permission is missing, give the access token database write access."
+            cat "$RUNNER_TEMP/vault.out"; echo
+            exit 1
+          fi
+          echo "Vault entries helpdesk_ops_secret and helpdesk_ops_url written."
+      - name: Clean up
+        if: always()
+        run: rm -f "$RUNNER_TEMP/helpdesk.env" "$RUNNER_TEMP/ops.secret" "$RUNNER_TEMP/vault.out" "$RUNNER_TEMP/postgrest.json"
+      - name: Summary
+        run: |
+          {
+            echo "AI Help Desk secrets set on the development project (values not shown)."
+            echo ""
+            echo "Next: in the app, Super Admin → Content → AI Help Desk → rebuild the pack, then ask a question."
+            echo "Run this workflow again within 90 days to renew HELPDESK_SERVICE_KEY."
+          } >> "$GITHUB_STEP_SUMMARY"

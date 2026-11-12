@@ -1,0 +1,4 @@
+sourceRecordId,fullName,email,phone,organisation,category,status,updated_at,arrivalMode,pickupRequired
+sample-001,Sample Attendee Alpha,attendee.alpha@example.org,+910000000301,Sample Institute,Student,Registered,2026-11-10T09:00:00Z,train,yes
+sample-002,Sample Attendee Beta,attendee.beta@example.org,,Sample Ventures,Startup founder,Approved,2026-11-10T09:00:00Z,bus,no
+sample-003,=Sample Attendee Gamma,attendee.gamma@example.org,,Sample Capital,Investor,Under review,2026-11-10T09:00:00Z,,no

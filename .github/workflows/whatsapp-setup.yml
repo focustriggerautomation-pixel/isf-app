@@ -1,0 +1,143 @@
+name: Set up WhatsApp Help Desk
+
+# Connects the AI Help Desk's WhatsApp channel (helpdesk-whatsapp) to a real WhatsApp Business
+# number on the development Supabase project. Run it after the "Set up AI Help Desk" workflow, once
+# the number is on Meta's WhatsApp Cloud API. No secret value is typed into a chat, a file or the
+# repository: Meta's values come from repository secrets, the rest is generated on the runner.
+#
+# Repository secrets (Settings → Secrets and variables → Actions):
+#   SUPABASE_ACCESS_TOKEN   as for the other workflows (needs Edge Function secrets write)
+#   SUPABASE_PROJECT_REF    the project reference
+#   WHATSAPP_APP_SECRET     Meta app → App settings → Basic → App secret (checks webhook signatures)
+#   WHATSAPP_ACCESS_TOKEN   permanent System User token with whatsapp_business_messaging
+#   WHATSAPP_VERIFY_TOKEN   any long random text you choose; type the same in Meta's webhook settings
+#
+# Inputs: the Phone number ID (WhatsApp Manager / API Setup, not the phone number itself) and the
+# name and language of the approved Authentication template that carries the one-time code.
+#
+# Generated once and then kept (changing them would orphan stored data):
+#   HELPDESK_NUMBER_SECRET  keys the one-way hash that stands in for every phone number
+#   HELPDESK_WA_KEY         AES-256 key for message text held while a person handles a chat
+#
+# Afterwards the workflow starts "Deploy Edge Functions" so every function picks up the secrets.
+# Then set Meta's webhook: callback https://<project-ref>.supabase.co/functions/v1/helpdesk-whatsapp,
+# verify token = WHATSAPP_VERIFY_TOKEN, and subscribe the app to the `messages` field.
+on:
+  workflow_dispatch:
+    inputs:
+      phone_number_id:
+        description: 'WhatsApp Phone number ID (digits, from WhatsApp Manager / API Setup)'
+        required: true
+        type: string
+      otp_template:
+        description: 'Name of the approved Authentication template'
+        required: true
+        default: 'isf_login_code'
+        type: string
+      otp_language:
+        description: 'Template language code'
+        required: true
+        default: 'en'
+        type: string
+
+concurrency:
+  group: whatsapp-setup
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  actions: write # to start the Deploy Edge Functions workflow at the end
+
+jobs:
+  setup:
+    name: Set the WhatsApp secrets
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+    steps:
+      - name: Check the secrets and inputs
+        env:
+          WHATSAPP_APP_SECRET: ${{ secrets.WHATSAPP_APP_SECRET }}
+          WHATSAPP_ACCESS_TOKEN: ${{ secrets.WHATSAPP_ACCESS_TOKEN }}
+          WHATSAPP_VERIFY_TOKEN: ${{ secrets.WHATSAPP_VERIFY_TOKEN }}
+          PHONE_NUMBER_ID: ${{ inputs.phone_number_id }}
+          OTP_TEMPLATE: ${{ inputs.otp_template }}
+          OTP_LANGUAGE: ${{ inputs.otp_language }}
+        run: |
+          missing=""
+          for n in SUPABASE_ACCESS_TOKEN SUPABASE_PROJECT_REF WHATSAPP_APP_SECRET WHATSAPP_ACCESS_TOKEN WHATSAPP_VERIFY_TOKEN; do
+            [ -n "${!n}" ] || missing="$missing $n"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Add these repository secrets first:$missing (see the comments at the top of whatsapp-setup.yml)."
+            exit 1
+          fi
+          if [ "${#WHATSAPP_VERIFY_TOKEN}" -lt 20 ]; then
+            echo "::error::WHATSAPP_VERIFY_TOKEN should be at least 20 random characters."
+            exit 1
+          fi
+          [[ "$PHONE_NUMBER_ID" =~ ^[0-9]{6,20}$ ]] || { echo "::error::The Phone number ID is the long number Meta shows as 'Phone number ID', not the phone number."; exit 1; }
+          [[ "$OTP_TEMPLATE" =~ ^[a-z0-9_]{1,512}$ ]] || { echo "::error::Template names use lowercase letters, digits and underscores."; exit 1; }
+          [[ "$OTP_LANGUAGE" =~ ^[a-z]{2,3}(_[A-Z]{2})?$ ]] || { echo "::error::Language codes look like en or en_US."; exit 1; }
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1
+        with:
+          version: 2.122.0
+      - name: Prepare the values
+        env:
+          WHATSAPP_APP_SECRET: ${{ secrets.WHATSAPP_APP_SECRET }}
+          WHATSAPP_ACCESS_TOKEN: ${{ secrets.WHATSAPP_ACCESS_TOKEN }}
+          WHATSAPP_VERIFY_TOKEN: ${{ secrets.WHATSAPP_VERIFY_TOKEN }}
+          PHONE_NUMBER_ID: ${{ inputs.phone_number_id }}
+          OTP_TEMPLATE: ${{ inputs.otp_template }}
+          OTP_LANGUAGE: ${{ inputs.otp_language }}
+        run: |
+          set -euo pipefail
+          umask 077
+          envfile="$RUNNER_TEMP/whatsapp.env"
+          {
+            echo "WHATSAPP_APP_SECRET=$WHATSAPP_APP_SECRET"
+            echo "WHATSAPP_ACCESS_TOKEN=$WHATSAPP_ACCESS_TOKEN"
+            echo "WHATSAPP_VERIFY_TOKEN=$WHATSAPP_VERIFY_TOKEN"
+            echo "WHATSAPP_PHONE_NUMBER_ID=$PHONE_NUMBER_ID"
+            echo "WHATSAPP_OTP_TEMPLATE=$OTP_TEMPLATE"
+            echo "WHATSAPP_OTP_LANGUAGE=$OTP_LANGUAGE"
+          } > "$envfile"
+          existing=$(supabase secrets list --project-ref "$SUPABASE_PROJECT_REF")
+          # Never replaced once set: a new number secret orphans every stored hash, and a new key
+          # makes chats a person is handling unreadable.
+          if grep -q 'HELPDESK_NUMBER_SECRET' <<< "$existing"; then
+            echo "HELPDESK_NUMBER_SECRET already set; keeping it."
+          else
+            v=$(openssl rand -hex 32); echo "::add-mask::$v"
+            echo "HELPDESK_NUMBER_SECRET=$v" >> "$envfile"
+            echo "HELPDESK_NUMBER_SECRET will be set (new value)."
+          fi
+          if grep -q 'HELPDESK_WA_KEY' <<< "$existing"; then
+            echo "HELPDESK_WA_KEY already set; keeping it."
+          else
+            v=$(openssl rand -base64 32); echo "::add-mask::$v"
+            echo "HELPDESK_WA_KEY=$v" >> "$envfile"
+            echo "HELPDESK_WA_KEY will be set (new value)."
+          fi
+      - name: Set the Edge Function secrets
+        run: supabase secrets set --project-ref "$SUPABASE_PROJECT_REF" --env-file "$RUNNER_TEMP/whatsapp.env"
+      - name: Clean up
+        if: always()
+        run: rm -f "$RUNNER_TEMP/whatsapp.env"
+      - name: Redeploy the functions
+        # helpdesk-whatsapp and api read these secrets when they start; a deploy restarts them.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run deploy-functions.yml --repo "$GITHUB_REPOSITORY" --ref "${{ github.ref_name }}"
+      - name: Summary
+        run: |
+          {
+            echo "WhatsApp secrets set on the development project (values not shown); Deploy Edge Functions started."
+            echo ""
+            echo "Next, in Meta (App → WhatsApp → Configuration → Webhook):"
+            echo "- Callback URL: https://<project-ref>.supabase.co/functions/v1/helpdesk-whatsapp"
+            echo "- Verify token: the value of WHATSAPP_VERIFY_TOKEN"
+            echo "- Subscribe to the messages field, then send the number a WhatsApp message."
+          } >> "$GITHUB_STEP_SUMMARY"

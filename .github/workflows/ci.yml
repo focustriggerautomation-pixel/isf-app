@@ -1,0 +1,91 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Lint, typecheck & unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Format check
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build the Edge Function bundle
+        run: npm run build:functions
+
+      - name: Bundle the app for Android and iOS (smoke test)
+        run: npm run bundle:check -w @isf/mobile
+
+  supabase:
+    name: Migrations on the Supabase stack
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      # A pinned version downloads directly; `latest` needs an API lookup that
+      # GitHub rate-limits on shared runners.
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1
+        with:
+          version: 2.122.0
+
+      # Applies supabase/migrations to Supabase's own Postgres image (auth,
+      # storage, realtime and pg_cron included) — the unit tests use PGlite.
+      - name: Start Postgres and apply the migrations
+        run: supabase db start
+
+      - name: Check the database functions
+        run: supabase db lint --fail-on error
+
+      - name: Smoke-check the schema
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+          do $$
+          begin
+            if (select count(*) from pg_tables where schemaname = 'public' and not rowsecurity) > 0 then
+              raise exception 'a public table has row level security disabled';
+            end if;
+            if not exists (select 1 from pg_trigger where tgname = 'on_auth_user_created') then
+              raise exception 'sign-up trigger missing';
+            end if;
+            if not exists (select 1 from storage.buckets where id = 'evidence') then
+              raise exception 'evidence bucket missing';
+            end if;
+            if (select count(*) from cron.job) < 3 then
+              raise exception 'scheduled jobs missing';
+            end if;
+          end
+          $$;
+          SQL

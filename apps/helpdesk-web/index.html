@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <!-- Only this page's own files, Turnstile and the Help Desk function. Add the project's functions origin to connect-src. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; frame-src https://challenges.cloudflare.com; connect-src 'self' https://*.supabase.co http://127.0.0.1:54321 http://localhost:54321; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>Event Help Desk</title>
+    <link rel="stylesheet" href="help.css" />
+    <script src="config.js"></script>
+    <script type="module" src="help.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Event Help Desk</h1>
+        <p id="disclosure" class="muted">Automated answers from published event information.</p>
+      </header>
+
+      <section id="check" aria-label="Security check">
+        <p>Please complete the quick check to start.</p>
+        <div id="turnstile"></div>
+      </section>
+
+      <section id="log" aria-live="polite" aria-label="Conversation"></section>
+
+      <form id="ask" hidden>
+        <label for="message">Your question</label>
+        <div class="row">
+          <input id="message" name="message" maxlength="1000" autocomplete="off" required />
+          <button type="submit">Send</button>
+        </div>
+        <p class="muted small">
+          Do not share passwords, codes or personal details. For your registration status, use the event app.
+        </p>
+      </form>
+    </main>
+  </body>
+</html>

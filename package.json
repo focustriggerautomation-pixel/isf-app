@@ -1,0 +1,42 @@
+{
+  "name": "isf-jathara",
+  "version": "0.1.0",
+  "private": true,
+  "description": "ISF Startup Jathara 2026 event operations platform (Expo + Supabase monorepo)",
+  "workspaces": [
+    "packages/shared",
+    "functions",
+    "apps/mobile"
+  ],
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present && tsc -p scripts/tsconfig.json --noEmit",
+    "test": "npm run test --workspaces --if-present",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "seed": "tsx --env-file-if-exists=.env scripts/seed.ts",
+    "build:functions": "npm run build -w @isf/functions",
+    "db:start": "npx supabase start",
+    "db:reset": "npx supabase db reset",
+    "functions:serve": "npm run build:functions && npx supabase functions serve",
+    "functions:deploy": "npm run build:functions && npx supabase functions deploy api --no-verify-jwt && npx supabase functions deploy import-api --no-verify-jwt && npx supabase functions deploy push --no-verify-jwt"
+  },
+  "devDependencies": {
+    "@supabase/supabase-js": "^2.118.0",
+    "@types/node": "^22.19.0",
+    "postgres": "^3.4.9",
+    "prettier": "^3.9.10",
+    "supabase": "^3.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "~6.0.3"
+  },
+  "overrides": {
+    "node-forge": "^1.4.2",
+    "@expo/cli": {
+      "zod": "^4.6.7"
+    }
+  }
+}

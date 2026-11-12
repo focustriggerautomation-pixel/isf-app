@@ -1,0 +1,141 @@
+name: Deploy Edge Functions
+
+# Builds the backend bundles (functions/ → supabase/functions/_shared/isf.js and
+# helpdesk.js) and deploys to the development Supabase project with the Supabase CLI:
+#   api            every in-app operation
+#   helpdesk       the in-app AI Help Desk
+#   helpdesk-ops   Help Desk pack activation and health scan (called by the database)
+#   helpdesk-whatsapp  Meta's WhatsApp webhook; answers 503 until "Set up WhatsApp Help Desk" has run
+# `import-api` and `push` are deployed by hand once their secrets are set (README).
+# The Help Desk's own secrets are set once with the "Set up AI Help Desk" workflow.
+# Database migrations are applied separately (they are reviewed before they touch a
+# live database).
+#
+# Needs two repository secrets (Settings → Secrets and variables → Actions):
+#   SUPABASE_ACCESS_TOKEN  a personal access token from supabase.com/dashboard/account/tokens
+#   SUPABASE_PROJECT_REF   the project reference, e.g. the id in https://<ref>.supabase.co
+# Without them the job stops at its first step and says what is missing.
+# Runs on demand (Actions → Deploy Edge Functions → Run workflow) and when the
+# backend changes on main or a claude/* work branch.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, 'claude/**']
+    paths:
+      - 'functions/src/**'
+      - 'packages/shared/src/**'
+      - 'supabase/functions/**'
+      - '.github/workflows/deploy-functions.yml'
+
+concurrency:
+  group: deploy-functions-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Build and deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # The access token is given only to the steps that need it (secrets check, migration check, deploy), never to
+    # `npm ci` or the tests, where a dependency's install script could read it.
+    steps:
+      - name: Check the deploy secrets
+        id: secrets
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+        run: |
+          missing=""
+          [ -n "$SUPABASE_ACCESS_TOKEN" ] || missing="$missing SUPABASE_ACCESS_TOKEN"
+          [ -n "$SUPABASE_PROJECT_REF" ] || missing="$missing SUPABASE_PROJECT_REF"
+          if [ -z "$missing" ]; then echo "ready=true" >> "$GITHUB_OUTPUT"; exit 0; fi
+          echo "ready=false" >> "$GITHUB_OUTPUT"
+          message="Add these repository secrets to deploy:$missing (see README, Deploying the Edge Functions)."
+          # A manual run fails loudly; an automatic run on push only warns.
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then echo "::error::$message"; exit 1; fi
+          echo "::warning::$message"
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        if: steps.secrets.outputs.ready == 'true'
+      # Deploying code whose migrations are not applied yet is what broke the live "Ask for help"
+      # on 7 Nov 2026 (PR #13). So every run, on push or by hand, first checks that each migration
+      # in the repository is already applied to the project, by its version or its name (migrations
+      # applied from the dashboard or the Supabase MCP get a new version but keep their name). If
+      # one is missing it stops here: apply it, then run this workflow again. Checking the live
+      # database, not the commits, also passes a branch that merely merged already-applied migrations.
+      - name: Refuse to deploy ahead of the database
+        if: steps.secrets.outputs.ready == 'true'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+        run: |
+          set -euo pipefail
+          case "$SUPABASE_PROJECT_REF" in *[!a-z0-9]*) echo "::error::Unexpected project ref format."; exit 1 ;; esac
+          applied="$RUNNER_TEMP/applied-migrations.json"
+          status=$(curl -sS -o "$applied" -w '%{http_code}' -X POST \
+            "https://api.supabase.com/v1/projects/${SUPABASE_PROJECT_REF}/database/query" \
+            -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" -H 'Content-Type: application/json' \
+            --data '{"query":"select version, name from supabase_migrations.schema_migrations"}')
+          if [ "$status" -lt 200 ] || [ "$status" -ge 300 ]; then
+            echo "::error::Could not read the applied migrations (HTTP $status); the access token needs database read access."
+            cat "$applied"; echo
+            exit 1
+          fi
+          missing=""
+          for f in supabase/migrations/*.sql; do
+            base=$(basename "$f" .sql)
+            version=${base%%_*}
+            name=${base#*_}
+            jq -e --arg v "$version" --arg n "$name" 'any(.[]; .version == $v or .name == $n)' "$applied" >/dev/null \
+              || missing="$missing $base"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::These migrations are not applied to the project yet; apply them, then run this workflow again:$missing"
+            exit 1
+          fi
+          echo "All $(ls supabase/migrations/*.sql | wc -l) migrations are applied to the project."
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        if: steps.secrets.outputs.ready == 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install
+        if: steps.secrets.outputs.ready == 'true'
+        run: npm ci --no-audit --no-fund --ignore-scripts
+      - name: Test the backend
+        if: steps.secrets.outputs.ready == 'true'
+        run: npm test -w @isf/functions
+      - name: Build the bundle
+        if: steps.secrets.outputs.ready == 'true'
+        run: npm run build:functions
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1
+        if: steps.secrets.outputs.ready == 'true'
+        with:
+          version: 2.122.0
+      - name: Deploy
+        if: steps.secrets.outputs.ready == 'true'
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+        # Supabase's deploy API sometimes answers a one-off 5xx ("Failed to retrieve project", run
+        # 42765709644): each function gets three attempts, 15 then 30 seconds apart. Redeploying the
+        # same code is harmless, so a retry can never leave a function half-updated.
+        run: |
+          for fn in api helpdesk helpdesk-ops helpdesk-whatsapp; do
+            for attempt in 1 2 3; do
+              if supabase functions deploy "$fn" --project-ref "$SUPABASE_PROJECT_REF" --no-verify-jwt --use-api; then
+                break
+              fi
+              if [ "$attempt" -eq 3 ]; then
+                echo "::error::Deploying $fn failed 3 times; see the errors above."
+                exit 1
+              fi
+              echo "::warning::Deploying $fn failed (attempt $attempt of 3); retrying in $((attempt * 15)) seconds."
+              sleep $((attempt * 15))
+            done
+          done
+      - name: Summary
+        if: steps.secrets.outputs.ready == 'true'
+        run: echo "Deployed api, helpdesk, helpdesk-ops and helpdesk-whatsapp (commit ${GITHUB_SHA::7})." >> "$GITHUB_STEP_SUMMARY"

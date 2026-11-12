@@ -1,0 +1,53 @@
+# R-15 (HDP-29), HD-20, HDP-11 section 5: the static fallback page and the hosted help page on
+# GitHub Pages, refreshed every 15 minutes from the public fallback JSON. If Supabase is down the
+# build step fails, nothing is deployed, and the last published copy stays online.
+#
+# Repository settings needed (owner decision 7 Nov 2026: GitHub Pages):
+#   Settings -> Pages -> Source: GitHub Actions (a private repository needs a paid GitHub plan for Pages)
+#   Variables: SUPABASE_URL, SUPABASE_ANON_KEY (public values), TURNSTILE_SITE_KEY
+name: Static fallback
+
+on:
+  schedule:
+    - cron: '*/15 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: static-fallback
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    if: ${{ vars.SUPABASE_URL != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the static site
+        env:
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
+          TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+          OUT_DIR: _site
+        run: node scripts/build-static-fallback.mjs
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

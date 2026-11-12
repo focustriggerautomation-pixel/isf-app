@@ -1,0 +1,55 @@
+# Supabase CLI configuration (local development and function deploy settings).
+# Settings not listed here use the CLI defaults.
+project_id = "isf-jathara"
+
+[api]
+# Tables the app reads through the Data API.
+# helpdesk is reached only with the helpdesk_service key; anon and authenticated have no rights there.
+schemas = ["public", "helpdesk_api", "helpdesk"]
+
+[auth]
+site_url = "isfjathara://"
+# Visitors sign themselves up; staff accounts are invited by Super Admin.
+enable_signup = true
+
+[auth.email]
+enable_signup = true
+# Ask new sign-ups to confirm their e-mail (linking a website registration needs it).
+enable_confirmations = true
+# Password reset and confirmation use a 6-digit code typed into the app.
+otp_length = 6
+
+# The app calls `api` with the signed-in user's access token. The function
+# verifies it with Supabase Auth itself (works with legacy and asymmetric JWT
+# signing keys), so the gateway check is off.
+[functions.api]
+verify_jwt = false
+
+# Website integration: authenticated by the x-api-key header instead of a JWT.
+[functions.import-api]
+verify_jwt = false
+
+# Database Webhook target: authenticated by the x-push-secret header.
+[functions.push]
+verify_jwt = false
+
+# AI Help Desk: the function verifies the user's token itself (S2), like api.
+[functions.helpdesk]
+verify_jwt = false
+
+[functions.helpdesk-ops]
+verify_jwt = false
+
+# Meta's webhook: authenticated by X-Hub-Signature-256 (App Secret), not a JWT.
+[functions.helpdesk-whatsapp]
+verify_jwt = false
+
+# The app asks for the 6-digit code ({{ .Token }}) instead of opening a link.
+# Hosted projects: paste the same templates in Authentication → Email Templates.
+[auth.email.template.confirmation]
+subject = "Your ISF Jathara confirmation code"
+content_path = "./supabase/templates/confirmation.html"
+
+[auth.email.template.recovery]
+subject = "Your ISF Jathara password reset code"
+content_path = "./supabase/templates/recovery.html"
