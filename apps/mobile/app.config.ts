@@ -17,8 +17,7 @@ const googleServicesJson = process.env.GOOGLE_SERVICES_JSON;
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: IS_PROD ? 'ISF Jathara' : 'ISF Jathara (Dev)',
-  // EAS project @zeny2labs/isf-app
-  owner: 'zeny2labs',
+  owner: 'focus-trigger-automation',
   slug: 'isf-app',
   scheme: 'isfjathara',
   version: '0.1.0',
@@ -70,6 +69,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   },
   extra: {
     appEnv: IS_PROD ? 'production' : 'development',
-    eas: { projectId: process.env.EAS_PROJECT_ID },
+    eas: { projectId: process.env.EAS_PROJECT_ID ?? '2e536e66-183b-4953-bb28-e1d703af3f87' },
   },
 });
