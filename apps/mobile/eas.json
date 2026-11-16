@@ -8,31 +8,56 @@
       "developmentClient": true,
       "distribution": "internal",
       "environment": "development",
-      "env": { "APP_ENV": "development", "EXPO_PUBLIC_APP_ENV": "development" },
-      "android": { "buildType": "apk" },
-      "ios": { "simulator": true }
+      "env": {
+        "APP_ENV": "development",
+        "EXPO_PUBLIC_APP_ENV": "development"
+      },
+      "android": {
+        "buildType": "apk"
+      },
+      "ios": {
+        "simulator": true
+      }
     },
     "preview": {
       "distribution": "internal",
       "environment": "preview",
-      "env": { "APP_ENV": "development", "EXPO_PUBLIC_APP_ENV": "development" },
-      "android": { "buildType": "apk" }
+      "env": {
+        "APP_ENV": "development",
+        "EXPO_PUBLIC_APP_ENV": "development"
+      },
+      "android": {
+        "buildType": "apk"
+      }
     },
     "production": {
       "environment": "production",
       "autoIncrement": true,
-      "env": { "APP_ENV": "production", "EXPO_PUBLIC_APP_ENV": "production" },
-      "android": { "buildType": "app-bundle", "image": "latest" }
+      "env": {
+        "APP_ENV": "production",
+        "EXPO_PUBLIC_APP_ENV": "production",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://ftbakkgugnhzjesvivgy.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ0YmFra2d1Z25oemplc3Zpdmd5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTQzMzQ4ODEsImV4cCI6MjEwOTkxMDg4MX0.QsZKLscl7KP_2yW2f4mkli5pzjWJNfqmICBZutwDwPg"
+      },
+      "android": {
+        "buildType": "app-bundle",
+        "image": "latest"
+      }
     },
     "production-apk": {
       "extends": "production",
       "distribution": "internal",
-      "android": { "buildType": "apk", "image": "latest" }
+      "android": {
+        "buildType": "apk",
+        "image": "latest"
+      }
     }
   },
   "submit": {
     "production": {
-      "android": { "track": "internal" },
+      "android": {
+        "track": "internal"
+      },
       "ios": {}
     }
   }
