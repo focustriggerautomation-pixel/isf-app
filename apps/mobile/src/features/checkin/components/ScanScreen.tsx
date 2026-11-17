@@ -1,7 +1,7 @@
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { useRouter, type Href } from 'expo-router';
 import { useRef } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Linking, Platform, StyleSheet, View } from 'react-native';
 import { RoleHome } from '@/components/sky';
 import { AppText, Banner, Button } from '@/components/ui';
 import { NotificationBell } from '@/features/announcements';
@@ -132,6 +132,14 @@ export function ScanScreen() {
       ) : null}
       {!cameraUnavailable && !permission?.granted ? (
         <Button label="Allow camera" variant="secondary" onPress={requestPermission} />
+      ) : null}
+      {permission && !permission.granted && !permission.canAskAgain && Platform.OS !== 'web' ? (
+        <Button
+          label="Open app settings to allow camera"
+          variant="secondary"
+          onPress={() => Linking.openSettings()}
+          style={{ marginTop: 8 }}
+        />
       ) : null}
       {state.kind === 'working' ? <AppText tone="muted">Checking…</AppText> : null}
       <CheckInResultCard state={state} />

@@ -60,7 +60,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     ],
     [
       'expo-image-picker',
-      { photosPermission: 'Attach photos as evidence when completing an assigned task.', cameraPermission: false },
+      { photosPermission: 'Attach photos as evidence when completing an assigned task.' },
     ],
     ['expo-notifications', { color: '#214B3A' }],
   ],
