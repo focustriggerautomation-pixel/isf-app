@@ -20,7 +20,8 @@ docs/
 │   ├── data-safety-declaration.md           # Play Console Data Safety questionnaire declaration worksheet
 │   ├── privacy-policy-draft.md              # Official Privacy Policy legal draft for app & listing
 │   ├── account-deletion.md                  # End-to-end account deletion architecture, policy & test matrix
-│   └── reviewer-access.md                   # Google Play Reviewer access architecture, App Access config & test matrix
+│   ├── reviewer-access.md                   # Google Play Reviewer access architecture, App Access config & test matrix
+│   └── android-release-compliance.md        # Target SDK 35, permission audit, Photo Picker, release build & security checklist
 │
 ├── helpdesk/                                # AI Help Desk Pack specifications (AI-readable Markdown)
 │   ├── README.md                            # Help Desk pack structure, build workflow, and converter
@@ -108,6 +109,7 @@ docs/
 - [docs/google-play/privacy-policy-draft.md](file:///c:/Users/aksha/OneDrive/Desktop/ISF%20-%20App/ISFApp-main/docs/google-play/privacy-policy-draft.md): Complete, legally structured official Privacy Policy draft ready for app integration and store listing.
 - [docs/google-play/account-deletion.md](file:///c:/Users/aksha/OneDrive/Desktop/ISF%20-%20App/ISFApp-main/docs/google-play/account-deletion.md): Google Play-compliant account deletion and user data removal architecture, deletion vs retention matrix, security model, and verification results.
 - [docs/google-play/reviewer-access.md](file:///c:/Users/aksha/OneDrive/Desktop/ISF%20-%20App/ISFApp-main/docs/google-play/reviewer-access.md): Google Play reviewer authentication mechanism (zero external OTP dependency), isolated test accounts matrix (Student, Startup, Jury, Volunteer, Admin), Play Console App Access declaration, and automated security test suite.
+- [docs/google-play/android-release-compliance.md](file:///c:/Users/aksha/OneDrive/Desktop/ISF%20-%20App/ISFApp-main/docs/google-play/android-release-compliance.md): Android technical compliance audit (Target SDK 35, permission sanitization, contextual runtime permission UX, Android Photo Picker integration, R8 minification, secret isolation scan, and pre-launch checklist).
 
 ---
 

@@ -41,7 +41,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     },
     ...(googleServicesJson ? { googleServicesFile: googleServicesJson } : {}),
     permissions: ['CAMERA', 'POST_NOTIFICATIONS'],
-    blockedPermissions: ['android.permission.RECORD_AUDIO'],
+    blockedPermissions: ['android.permission.RECORD_AUDIO', 'android.permission.SYSTEM_ALERT_WINDOW'],
   },
   web: {
     favicon: './assets/favicon.png',
@@ -58,10 +58,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
         recordAudioAndroid: false,
       },
     ],
-    [
-      'expo-image-picker',
-      { photosPermission: 'Attach photos as evidence when completing an assigned task.' },
-    ],
+    ['expo-image-picker', { photosPermission: 'Attach photos as evidence when completing an assigned task.' }],
     ['expo-notifications', { color: '#214B3A' }],
   ],
   experiments: {
