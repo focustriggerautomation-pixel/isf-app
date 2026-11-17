@@ -15,7 +15,10 @@ docs/
 ├── testing-checklist.md                     # Per-role manual testing checklist & release criteria
 │
 ├── google-play/                             # Google Play Store compliance & release readiness
-│   └── compliance-audit.md                  # Comprehensive compliance audit, policy risks & roadmap
+│   ├── compliance-audit.md                  # Comprehensive compliance audit, policy risks & roadmap
+│   ├── data-inventory.md                    # Full inventory of all 13 data categories & transmission flows
+│   ├── data-safety-declaration.md           # Play Console Data Safety questionnaire declaration worksheet
+│   └── privacy-policy-draft.md              # Official Privacy Policy legal draft for app & listing
 │
 ├── helpdesk/                                # AI Help Desk Pack specifications (AI-readable Markdown)
 │   ├── README.md                            # Help Desk pack structure, build workflow, and converter
@@ -97,12 +100,10 @@ docs/
 ---
 
 ### 2. Google Play Store & Android Compliance
-- [docs/google-play/compliance-audit.md](file:///c:/Users/aksha/OneDrive/Desktop/ISF%20-%20App/ISFApp-main/docs/google-play/compliance-audit.md):
-  - In-depth audit across 18 architectural areas.
-  - Verification of Android 14/15/16 Target SDK compliance (Target SDK 36, Compile SDK 37).
-  - Assessment of Google Play Account Deletion, User Data, Photo & Video, and Privacy Policy requirements.
-  - Data Safety questionnaire mapping for Google Play Console submission.
-  - Prioritized 5-phase remediation roadmap.
+- [docs/google-play/compliance-audit.md](file:///c:/Users/aksha/OneDrive/Desktop/ISF%20-%20App/ISFApp-main/docs/google-play/compliance-audit.md): Complete compliance audit across 18 architectural areas, policy gap analysis, and 5-phase remediation roadmap.
+- [docs/google-play/data-inventory.md](file:///c:/Users/aksha/OneDrive/Desktop/ISF%20-%20App/ISFApp-main/docs/google-play/data-inventory.md): Full data inventory examining 13 categories (purpose, storage, processing, third-party sharing, sensitivity, retention/deletion, encryption).
+- [docs/google-play/data-safety-declaration.md](file:///c:/Users/aksha/OneDrive/Desktop/ISF%20-%20App/ISFApp-main/docs/google-play/data-safety-declaration.md): Step-by-step worksheet for completing the Google Play Console Data Safety questionnaire.
+- [docs/google-play/privacy-policy-draft.md](file:///c:/Users/aksha/OneDrive/Desktop/ISF%20-%20App/ISFApp-main/docs/google-play/privacy-policy-draft.md): Complete, legally structured official Privacy Policy draft ready for app integration and store listing.
 
 ---
 

@@ -1,1 +1,1 @@
-export { DataRequestsScreen, PrivacyScreen } from './components/PrivacyScreens';
+export { DataRequestsScreen, PrivacyScreen, PublicPrivacyScreen } from './components/PrivacyScreens';

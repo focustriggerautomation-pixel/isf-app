@@ -13,8 +13,8 @@ export type DataRequestKind = (typeof DATA_REQUEST_KINDS)[number];
 export const DATA_REQUEST_STATUSES = ['open', 'in_progress', 'done', 'rejected'] as const;
 export type DataRequestStatus = (typeof DATA_REQUEST_STATUSES)[number];
 
-/** Shown until ISF supplies the approved privacy notice (HQ-11). */
-export const PRIVACY_NOTICE_VERSION = 'placeholder-2026-11-07';
+/** Version of the published privacy notice (R-10, HDP-18). */
+export const PRIVACY_NOTICE_VERSION = 'v1.0-2026-11-17';
 
 export const setMyConsentInput = z.object({ purpose: z.enum(CONSENT_PURPOSES), granted: z.boolean() });
 export type SetMyConsentInput = z.infer<typeof setMyConsentInput>;

@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import type { DataRequestModel } from '@isf/shared';
-import { DataRequestsScreen, PrivacyScreen } from './components/PrivacyScreens';
+import { DataRequestsScreen, PrivacyScreen, PublicPrivacyScreen } from './components/PrivacyScreens';
 import { privacyRepository } from './repository';
 
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), back: jest.fn(), canGoBack: () => true }) }));
@@ -59,5 +59,13 @@ describe('Data requests screen (Super Admin)', () => {
     await waitFor(() =>
       expect(update).toHaveBeenCalledWith({ id: 'r1', status: 'done', reason: 'Copy sent by e-mail' }),
     );
+  });
+});
+
+describe('Public Privacy screen (unauthenticated)', () => {
+  it('renders privacy disclosures without requiring a user session', async () => {
+    await render(<PublicPrivacyScreen />);
+    expect(await screen.findByText('Overview & Scope')).toBeTruthy();
+    expect(await screen.findByText('Read complete online policy')).toBeTruthy();
   });
 });

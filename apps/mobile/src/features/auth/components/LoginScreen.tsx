@@ -208,6 +208,11 @@ export function LoginScreen() {
       </View>
       <SauraFigures color={colors.primary} height={38} opacity={0.45} style={{ marginVertical: spacing.sm }} />
       <PartnerLogos />
+      <Link href="/privacy" accessibilityRole="link" style={{ padding: spacing.sm, alignSelf: 'center' }}>
+        <AppText tone="muted" variant="caption">
+          Privacy Policy
+        </AppText>
+      </Link>
     </Screen>
   );
 }

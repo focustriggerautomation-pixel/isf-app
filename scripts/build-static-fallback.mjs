@@ -124,6 +124,7 @@ ${answers ? `<h2>Common questions</h2>${answers}` : ''}
 <p class="muted">This page works even when the event app is down. Last updated ${esc(stamp(fb.builtAt))} IST.${
   fb.websiteUrl ? ` <a href="${esc(fb.websiteUrl)}">Event website</a>.` : ''
 }</p>
+<p class="muted"><a href="privacy.html">Privacy Policy</a> · <a href="delete-account.html">Account & Data Deletion</a></p>
 </main></body>
 </html>
 `;
@@ -182,9 +183,170 @@ ${printCards ? `<ul>${printCards}</ul>` : '<p>No published help number yet.</p>'
 </html>
 `;
 
+const privacyHtml = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Privacy Policy – ${esc(fb.eventName)}</title>
+<style>
+:root{color-scheme:light dark;--fg:#1a1a1a;--bg:#fff;--muted:#5c5c5c;--line:#ddd;--primary:#1a5c38}
+@media (prefers-color-scheme:dark){:root{--fg:#ececec;--bg:#121212;--muted:#a8a8a8;--line:#333;--primary:#5cdb95}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,sans-serif}
+main{max-width:44rem;margin:0 auto;padding:24px 16px}
+h1{font-size:1.75rem;margin:0 0 8px}h2{font-size:1.25rem;margin:24px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
+p,li{margin:0 0 10px}.muted{color:var(--muted);font-size:.9rem}ul{padding-left:20px}a{color:var(--primary)}
+.card{border:1px solid var(--line);border-radius:8px;padding:16px;margin:16px 0;background:rgba(0,0,0,.02)}
+</style>
+</head>
+<body><main>
+<p><a href="index.html">← Back to Help & Fallback</a> · <a href="delete-account.html">Account & Data Deletion</a></p>
+<h1>Privacy Policy</h1>
+<p class="muted">${esc(fb.eventName)} · Effective Date: 17 November 2026 · Version 1.0.0</p>
+
+<section class="card">
+<p><strong>Entity / Data Controller:</strong> India Skills Focus (ISF) / Startup Jathara Organizing Committee</p>
+<p><strong>Contact & Privacy Officer:</strong> <a href="mailto:privacy@startupjathara.com">privacy@startupjathara.com</a></p>
+<p><strong>Applicable Regulations:</strong> India Digital Personal Data Protection (DPDP) Act 2023 &amp; Google Play User Data Policies</p>
+</section>
+
+<h2>1. Overview</h2>
+<p>India Skills Focus ("ISF", "we", "us") respects your privacy. This policy explains what personal data is collected when using the ISF Jathara mobile app and event operations platform, why it is collected, how it is handled, and your rights to manage or delete it.</p>
+
+<h2>2. Information We Collect</h2>
+<ul>
+  <li><strong>Account Credentials:</strong> Full name, email address, and encrypted password to authenticate your account and access digital event passes.</li>
+  <li><strong>Registration &amp; Affiliation:</strong> College, university, or organization name, attendee category, and delegate details for ticket allocation and check-in.</li>
+  <li><strong>Contact Details (Optional):</strong> Phone number for event communications and WhatsApp updates (strictly opt-in).</li>
+  <li><strong>Task Evidence Photos:</strong> Operational photos uploaded by assigned volunteers and leads to verify completion of event tasks.</li>
+  <li><strong>Startup Competition Data:</strong> Startup details, founder names, team members, and pitch abstracts for jury evaluation.</li>
+  <li><strong>Notification Tokens:</strong> Push tokens to deliver shift reminders, announcements, and emergency updates via Firebase Cloud Messaging.</li>
+</ul>
+<p>We <strong>do not</strong> collect precise GPS location, financial information, device address books, microphone recordings, or advertising identifiers (AD_ID).</p>
+
+<h2>3. Purpose of Processing</h2>
+<p>We process personal data strictly to:</p>
+<ul>
+  <li>Authenticate users and issue QR attendee passes for event entry.</li>
+  <li>Coordinate volunteer duties, team shifts, and operational tasks.</li>
+  <li>Evaluate startup pitch competitions through the jury portal.</li>
+  <li>Provide AI and human helpdesk support and safety alerts.</li>
+</ul>
+
+<h2>4. Third-Party Sharing</h2>
+<p><strong>We never sell, rent, or trade your personal data with third-party advertisers.</strong> Data is processed exclusively by contracted infrastructure providers:</p>
+<ul>
+  <li><strong>Supabase Inc. (AWS):</strong> Secure database hosting, authentication, and encrypted storage.</li>
+  <li><strong>Expo &amp; Google FCM:</strong> Push notification delivery service.</li>
+  <li><strong>Meta Platforms (WhatsApp Cloud API):</strong> Used only if you explicitly opt in to WhatsApp event updates.</li>
+</ul>
+
+<h2>5. Security Controls</h2>
+<ul>
+  <li><strong>In Transit:</strong> Enforced TLS 1.3 / HTTPS encryption for all network interactions.</li>
+  <li><strong>At Rest:</strong> AES-256 database storage encryption; hardware-backed Android Keystore for local mobile sessions.</li>
+  <li><strong>Role-Based Access:</strong> Postgres Row Level Security (RLS) restricts access strictly to authorized roles.</li>
+</ul>
+
+<h2>6. Data Retention &amp; Deletion</h2>
+<ul>
+  <li>Account credentials and profiles are deleted immediately upon account deletion request.</li>
+  <li>WhatsApp takeover conversations are automatically purged after 24 hours of inactivity.</li>
+  <li>Anonymized event attendance statistics and security audit records are retained under organizational event governance.</li>
+</ul>
+
+<h2>7. Exercising Your Rights &amp; Deletion Requests</h2>
+<p>You may request access to, correction of, or deletion of your personal data at any time:</p>
+<ul>
+  <li><strong>In-App:</strong> Open <em>Profile → Privacy and your data → Delete Account</em>.</li>
+  <li><strong>Web / Without the App:</strong> Visit our <a href="delete-account.html">Account &amp; Data Deletion Page</a> or email <a href="mailto:privacy@startupjathara.com">privacy@startupjathara.com</a>.</li>
+</ul>
+
+<h2>8. Contact Us</h2>
+<p>For data protection inquiries or grievance redressal, contact our Privacy Desk at <a href="mailto:privacy@startupjathara.com">privacy@startupjathara.com</a>.</p>
+</main></body>
+</html>
+`;
+
+const deleteAccountHtml = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Account &amp; Data Deletion – ${esc(fb.eventName)}</title>
+<style>
+:root{color-scheme:light dark;--fg:#1a1a1a;--bg:#fff;--muted:#5c5c5c;--line:#ddd;--primary:#1a5c38;--danger:#a11a1a}
+@media (prefers-color-scheme:dark){:root{--fg:#ececec;--bg:#121212;--muted:#a8a8a8;--line:#333;--primary:#5cdb95;--danger:#ff9b9b}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,sans-serif}
+main{max-width:44rem;margin:0 auto;padding:24px 16px}
+h1{font-size:1.75rem;margin:0 0 8px}h2{font-size:1.25rem;margin:24px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
+p,li{margin:0 0 10px}.muted{color:var(--muted);font-size:.9rem}ul,ol{padding-left:20px}a{color:var(--primary)}
+.card{border:1px solid var(--line);border-radius:8px;padding:16px;margin:16px 0;background:rgba(0,0,0,.02)}
+.danger-box{border-left:4px solid var(--danger);padding:12px 16px;background:rgba(161,26,26,.05);margin:16px 0}
+</style>
+</head>
+<body><main>
+<p><a href="index.html">← Back to Help & Fallback</a> · <a href="privacy.html">Privacy Policy</a></p>
+<h1>Account &amp; Data Deletion Request</h1>
+<p class="muted">${esc(fb.eventName)} Platform</p>
+
+<p>In compliance with the <strong>Google Play User Data Policy</strong> and data protection laws, ISF provides transparent pathways for users to delete their account and associated personal data.</p>
+
+<h2>Method 1: In-App Deletion (Fastest)</h2>
+<p>If you have the <strong>ISF Jathara</strong> app installed on your device:</p>
+<ol>
+  <li>Open the app and log in.</li>
+  <li>Navigate to the <strong>Profile</strong> tab.</li>
+  <li>Select <strong>Privacy and your data</strong>.</li>
+  <li>Under the <strong>Your data</strong> section, tap <strong>Request: Delete my data</strong> (or Delete Account).</li>
+  <li>Confirm the prompt. Your request will be recorded and processed immediately.</li>
+</ol>
+
+<h2>Method 2: Web Deletion Request (Without App Reinstallation)</h2>
+<p>If you have already uninstalled the app, lost access to your device, or prefer to request deletion via the web:</p>
+<div class="card">
+  <p>Send an email to our Data Protection Desk from the email address registered with your account:</p>
+  <p><strong>To:</strong> <a href="mailto:privacy@startupjathara.com?subject=Account%20and%20Data%20Deletion%20Request">privacy@startupjathara.com</a></p>
+  <p><strong>Subject:</strong> <code>Account and Data Deletion Request</code></p>
+  <p><strong>Required Details:</strong></p>
+  <ul>
+    <li>Your Registered Full Name</li>
+    <li>Your Registered Email Address</li>
+    <li>(Optional) Registered Phone Number or Pass Reference Code</li>
+  </ul>
+</div>
+
+<h2>What Data is Deleted?</h2>
+<div class="danger-box">
+  <p><strong>Upon fulfillment of an account deletion request, we permanently wipe:</strong></p>
+  <ul>
+    <li>Your authentication credentials, email, password hash, and active login sessions.</li>
+    <li>Your personal profile (name, phone number, role, preferences).</li>
+    <li>Your device push notification tokens.</li>
+    <li>Your active digital event pass and check-in QR code.</li>
+  </ul>
+</div>
+
+<h2>What Data is Retained?</h2>
+<p>Certain records may be retained in anonymized form for legitimate operational, security, and legal reasons:</p>
+<ul>
+  <li><strong>Security Audit Trails:</strong> Anonymized timestamps of system administrative actions are retained to prevent fraud.</li>
+  <li><strong>Aggregate Event Metrics:</strong> De-identified attendance counts and contest rankings are kept for event historical records.</li>
+</ul>
+
+<h2>Fulfillment Timeline</h2>
+<p>In-app requests take effect upon processing. Web and email requests are acknowledged within 48 hours and completed within <strong>30 days</strong>.</p>
+</main></body>
+</html>
+`;
+
 mkdirSync(join(out, 'help'), { recursive: true });
 writeFileSync(join(out, 'print.html'), printHtml);
 writeFileSync(join(out, 'index.html'), html);
+writeFileSync(join(out, 'privacy.html'), privacyHtml);
+writeFileSync(join(out, 'delete-account.html'), deleteAccountHtml);
 writeFileSync(join(out, 'fallback.json'), JSON.stringify(fb, null, 2));
 writeFileSync(join(out, '.nojekyll'), '');
 

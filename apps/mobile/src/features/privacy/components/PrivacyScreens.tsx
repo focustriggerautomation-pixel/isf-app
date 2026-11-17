@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Linking } from 'react-native';
 import type { DataRequestKind, DataRequestModel, DataRequestStatus } from '@isf/shared';
 import {
   AppText,
@@ -14,6 +15,7 @@ import {
 import { toUserMessage } from '@/lib/errors';
 import { newOperationId } from '@/lib/ids';
 import { useCachedLiveQuery } from '@/lib/offline';
+import { useTheme } from '@/theme';
 import { useSession } from '@/features/auth';
 import { privacyRepository as repo } from '../repository';
 
@@ -66,11 +68,17 @@ export function PrivacyScreen() {
     <Screen title="Privacy and your data" showBack testID="privacy-screen">
       {message ? <Banner tone={message.tone} title={message.text} /> : null}
       <Card>
-        <AppText variant="heading">Privacy notice</AppText>
+        <AppText variant="heading">Privacy Policy & Protection</AppText>
         <AppText tone="muted">
-          ISF will publish its privacy notice here: what is collected, why, for how long and who to contact. Until then,
-          only the data needed to run the event is used.
+          ISF collects your name, email, and registration details solely to issue passes, manage check-in, and
+          coordinate tasks. Your data is encrypted in transit and at rest, and is never sold or shared with third-party
+          advertisers.
         </AppText>
+        <Button
+          label="View full policy online"
+          variant="ghost"
+          onPress={() => Linking.openURL('https://www.startupjathara.com/privacy.html').catch(() => {})}
+        />
       </Card>
 
       <SectionHeader title="WhatsApp updates" />
@@ -187,6 +195,69 @@ export function DataRequestsScreen() {
             .finally(() => setBusy(false));
         }}
       />
+    </Screen>
+  );
+}
+
+/** Standalone unauthenticated Privacy Policy screen accessible without signing in. */
+export function PublicPrivacyScreen() {
+  const { spacing } = useTheme();
+  return (
+    <Screen
+      title="Privacy Policy"
+      subtitle="How ISF protects and handles your information"
+      showBack
+      testID="public-privacy-screen"
+    >
+      <Card>
+        <AppText variant="heading">Overview & Scope</AppText>
+        <AppText tone="muted">
+          India Skills Focus (ISF) is committed to protecting your personal data in accordance with the Digital Personal
+          Data Protection (DPDP) Act 2023 and Google Play User Data policies.
+        </AppText>
+      </Card>
+
+      <SectionHeader title="Data We Collect" />
+      <Card>
+        <AppText variant="bodyStrong">Account & Registration</AppText>
+        <AppText tone="muted">
+          Full name, email address, password, college/organization, and attendee category to issue digital passes and
+          authenticate access.
+        </AppText>
+        <AppText variant="bodyStrong" style={{ marginTop: spacing.sm }}>
+          Task Evidence Photos
+        </AppText>
+        <AppText tone="muted">
+          Photographs submitted by assigned volunteers and leads to verify completion of operational duties.
+        </AppText>
+        <AppText variant="bodyStrong" style={{ marginTop: spacing.sm }}>
+          Notification Tokens
+        </AppText>
+        <AppText tone="muted">
+          Device push tokens to deliver schedule updates, announcements, and urgent notifications.
+        </AppText>
+      </Card>
+
+      <SectionHeader title="Security & Sharing" />
+      <Card>
+        <AppText tone="muted">
+          All data is encrypted in transit (TLS 1.3) and at rest (AES-256). We never sell, rent, or trade your personal
+          data with third-party advertisers.
+        </AppText>
+      </Card>
+
+      <SectionHeader title="Your Rights & Account Deletion" />
+      <Card>
+        <AppText tone="muted">
+          You can request access, correction, or permanent deletion of your account and personal data at any time
+          through the app or by emailing privacy@startupjathara.com.
+        </AppText>
+        <Button
+          label="Read complete online policy"
+          variant="secondary"
+          onPress={() => Linking.openURL('https://www.startupjathara.com/privacy.html').catch(() => {})}
+        />
+      </Card>
     </Screen>
   );
 }

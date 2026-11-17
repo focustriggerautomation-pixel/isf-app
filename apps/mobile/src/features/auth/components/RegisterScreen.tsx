@@ -128,6 +128,15 @@ export function RegisterScreen() {
         required
       />
       <Button label="Create account" onPress={submit} loading={busy} />
+      <AppText tone="muted" variant="caption" style={{ textAlign: 'center', marginVertical: spacing.xs }}>
+        By creating an account, you agree to our{' '}
+        <Link href="/privacy" accessibilityRole="link">
+          <AppText tone="primary" variant="caption" style={{ textDecorationLine: 'underline' }}>
+            Privacy Policy
+          </AppText>
+        </Link>
+        .
+      </AppText>
       <AppText tone="muted" variant="caption">
         Creating an account does not register you for the event or approve attendance. Event staff review every
         registration.
