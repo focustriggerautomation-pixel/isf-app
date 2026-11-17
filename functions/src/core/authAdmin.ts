@@ -17,6 +17,8 @@ export interface AuthAdmin {
   createUser(input: { email: string; displayName: string }): Promise<AuthUser>;
   /** Block or allow sign-in (suspension). RLS and the functions already deny suspended accounts. */
   setBanned(uid: string, banned: boolean): Promise<void>;
+  /** Permanently delete an auth account and revoke its session tokens. */
+  deleteUser(uid: string): Promise<void>;
 }
 
 let current: AuthAdmin | null = null;

@@ -3,6 +3,7 @@ import {
   FUNCTION_NAMES,
   type CreateDataRequestInput,
   type DataRequestModel,
+  type DeleteMyAccountInput,
   type SetMyConsentInput,
   type UpdateDataRequestInput,
 } from '@isf/shared';
@@ -61,4 +62,9 @@ export const privacyRepository = {
     callFunction<CreateDataRequestInput, { id: string; existing: boolean }>(FUNCTION_NAMES.createDataRequest, input),
   update: (input: UpdateDataRequestInput) =>
     callFunction<UpdateDataRequestInput, unknown>(FUNCTION_NAMES.updateDataRequest, input),
+  deleteAccount: (input: DeleteMyAccountInput) =>
+    callFunction<DeleteMyAccountInput, { ok: true; uid: string; deletedAt: string }>(
+      FUNCTION_NAMES.deleteMyAccount,
+      input,
+    ),
 };

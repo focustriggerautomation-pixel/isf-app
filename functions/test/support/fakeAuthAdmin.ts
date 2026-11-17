@@ -43,5 +43,8 @@ export function fakeAuthAdmin(): AuthAdmin {
         banned ? '2126-01-01T00:00:00Z' : null,
       ]);
     },
+    async deleteUser(uid) {
+      await db().query(`delete from auth.users where id = $1::uuid`, [uid]);
+    },
   };
 }

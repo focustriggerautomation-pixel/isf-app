@@ -1,10 +1,15 @@
+import { Alert } from 'react-native';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import type { DataRequestModel } from '@isf/shared';
 import { DataRequestsScreen, PrivacyScreen, PublicPrivacyScreen } from './components/PrivacyScreens';
 import { privacyRepository } from './repository';
 
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), back: jest.fn(), canGoBack: () => true }) }));
-jest.mock('@/features/auth', () => ({ useSession: () => ({ uid: 'me', role: 'visitor' }) }));
+const mockSignOut = jest.fn();
+jest.mock('@/features/auth', () => ({
+  useSession: () => ({ uid: 'me', role: 'visitor' }),
+  useAuth: () => ({ signOut: mockSignOut }),
+}));
 jest.mock('@/lib/ids', () => ({ newOperationId: () => 'op12345678' }));
 jest.mock('@/lib/supabase', () => ({ callFunction: jest.fn() }));
 
@@ -45,6 +50,24 @@ describe('Privacy screen (R-10)', () => {
     expect(await screen.findByText('Received')).toBeTruthy();
     await fireEvent.press(screen.getByText('Request: Delete my data'));
     await waitFor(() => expect(ask).toHaveBeenCalledWith({ kind: 'delete', operationId: 'op12345678' }));
+  });
+
+  it('triggers account deletion after user confirmation and signs out', async () => {
+    jest.spyOn(privacyRepository, 'subscribeWhatsAppConsent').mockReturnValue(feed(false));
+    jest.spyOn(privacyRepository, 'subscribeRequests').mockReturnValue(feed<DataRequestModel[]>([]));
+    const deleteAccount = jest
+      .spyOn(privacyRepository, 'deleteAccount')
+      .mockResolvedValue({ ok: true, uid: 'me', deletedAt: '2026-11-17T12:00:00Z' });
+    jest.spyOn(Alert, 'alert').mockImplementation((_title, _msg, buttons) => {
+      const confirmBtn = buttons?.find((b) => b.text === 'Delete Account');
+      confirmBtn?.onPress?.();
+    });
+
+    await render(<PrivacyScreen />);
+    expect(await screen.findByText('Account deletion')).toBeTruthy();
+    await fireEvent.press(screen.getByText('Delete my account'));
+    await waitFor(() => expect(deleteAccount).toHaveBeenCalledWith({ confirmation: 'DELETE' }));
+    await waitFor(() => expect(mockSignOut).toHaveBeenCalled());
   });
 });
 

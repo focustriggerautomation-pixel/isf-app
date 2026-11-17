@@ -57,6 +57,10 @@ export function WriteQueueProvider({ uid, send, children }: { uid: string; send:
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 
+export function useOptionalWriteQueue(): WriteQueueContextValue | null {
+  return useContext(Ctx);
+}
+
 export function useWriteQueue(): WriteQueueContextValue {
   const ctx = useContext(Ctx);
   if (!ctx) throw new AppError('WriteQueueProvider missing', 'app/internal');

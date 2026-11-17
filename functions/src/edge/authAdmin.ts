@@ -11,6 +11,7 @@ interface SupabaseAuthAdminApi {
     user_metadata: Record<string, unknown>;
   }): Promise<{ data: { user: SupabaseUser | null }; error: { message?: string } | null }>;
   updateUserById(uid: string, attrs: { ban_duration: string }): Promise<{ error: { message?: string } | null }>;
+  deleteUser(uid: string): Promise<{ data: { user: SupabaseUser | null }; error: { message?: string } | null }>;
 }
 interface SupabaseUser {
   id: string;
@@ -63,6 +64,10 @@ export function supabaseAuthAdmin(admin: SupabaseAuthAdminApi): AuthAdmin {
       // ~100 years; "none" lifts the ban.
       const { error } = await admin.updateUserById(uid, { ban_duration: banned ? '876000h' : 'none' });
       if (error) throw new AppError('unavailable', 'Could not update sign-in access. Try again.');
+    },
+    async deleteUser(uid) {
+      const { error } = await admin.deleteUser(uid);
+      if (error) throw new AppError('unavailable', 'Could not delete user account. Try again.');
     },
   };
 }

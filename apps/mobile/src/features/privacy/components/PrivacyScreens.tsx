@@ -11,12 +11,13 @@ import {
   ResourceView,
   Screen,
   SectionHeader,
+  confirmAction,
 } from '@/components/ui';
 import { toUserMessage } from '@/lib/errors';
 import { newOperationId } from '@/lib/ids';
-import { useCachedLiveQuery } from '@/lib/offline';
+import { useCachedLiveQuery, useOptionalWriteQueue } from '@/lib/offline';
 import { useTheme } from '@/theme';
-import { useSession } from '@/features/auth';
+import { useAuth, useSession } from '@/features/auth';
 import { privacyRepository as repo } from '../repository';
 
 const KIND_LABELS: Record<DataRequestKind, string> = {
@@ -41,6 +42,8 @@ const when = (iso: string) =>
 /** Privacy and your data (R-10, HDP-18): notice, WhatsApp updates consent, data requests. */
 export function PrivacyScreen() {
   const session = useSession();
+  const { signOut } = useAuth();
+  const queue = useOptionalWriteQueue();
   const subscribeConsent = useMemo(() => repo.subscribeWhatsAppConsent(session.uid), [session.uid]);
   const consent = useCachedLiveQuery({ subscribe: subscribeConsent, deps: [session.uid] });
   const subscribeMine = useMemo(() => repo.subscribeRequests(session.uid), [session.uid]);
@@ -62,6 +65,27 @@ export function PrivacyScreen() {
       setBusy(false);
     }
   };
+
+  const onDeleteAccount = async () => {
+    const confirmed = await confirmAction(
+      'Delete your account?',
+      'This permanently deletes your credentials, profile, active pass, and notification tokens. This action cannot be undone.',
+      'Delete Account',
+      true,
+    );
+    if (!confirmed) return;
+    setBusy(true);
+    setMessage(null);
+    try {
+      await repo.deleteAccount({ confirmation: 'DELETE' });
+      await queue?.clear();
+      await signOut();
+    } catch (e) {
+      setMessage({ tone: 'danger', text: toUserMessage(e) });
+      setBusy(false);
+    }
+  };
+
   const on = consent.data === true;
 
   return (
@@ -119,6 +143,22 @@ export function PrivacyScreen() {
       <ResourceView resource={requests} isEmpty={(all) => all.length === 0} empty={{ title: 'No requests yet' }}>
         {(all) => all.map((r) => <RequestCard key={r.id} r={r} />)}
       </ResourceView>
+
+      <SectionHeader title="Account deletion" />
+      <Card tone="danger">
+        <AppText variant="bodyStrong">Delete account and data</AppText>
+        <AppText tone="muted">
+          Permanently delete your login account, credentials, personal profile, and notification tokens. Active event
+          passes will be cancelled. This action cannot be undone.
+        </AppText>
+        <Button
+          label="Delete my account"
+          variant="danger"
+          loading={busy}
+          onPress={onDeleteAccount}
+          testID="delete-account-button"
+        />
+      </Card>
     </Screen>
   );
 }

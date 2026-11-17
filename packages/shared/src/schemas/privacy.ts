@@ -29,6 +29,12 @@ export const updateDataRequestInput = z.object({
 });
 export type UpdateDataRequestInput = z.infer<typeof updateDataRequestInput>;
 
+export const deleteMyAccountInput = z.object({
+  confirmation: z.literal('DELETE'),
+  reason: z.string().max(500).optional(),
+});
+export type DeleteMyAccountInput = z.infer<typeof deleteMyAccountInput>;
+
 export interface DataRequestModel {
   id: string;
   userId: string;

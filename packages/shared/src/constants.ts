@@ -331,6 +331,7 @@ export const FUNCTION_NAMES = {
   setMyConsent: 'setMyConsent',
   createDataRequest: 'createDataRequest',
   updateDataRequest: 'updateDataRequest',
+  deleteMyAccount: 'deleteMyAccount',
   upsertJuryRound: 'upsertJuryRound',
   setJuryRoundStatus: 'setJuryRoundStatus',
   setJuryPanel: 'setJuryPanel',

@@ -165,7 +165,7 @@ export function ProfileScreen() {
       ) : null}
       <ListRow
         title="Privacy and your data"
-        subtitle="WhatsApp updates, copies and deletion requests"
+        subtitle="WhatsApp updates, copies and account deletion"
         icon="lock-closed-outline"
         onPress={() => router.push(`/${ROLE_GROUP[session.role]}/privacy` as Href)}
       />
