@@ -21,7 +21,8 @@ docs/
 │   ├── privacy-policy-draft.md              # Official Privacy Policy legal draft for app & listing
 │   ├── account-deletion.md                  # End-to-end account deletion architecture, policy & test matrix
 │   ├── reviewer-access.md                   # Google Play Reviewer access architecture, App Access config & test matrix
-│   └── android-release-compliance.md        # Target SDK 35, permission audit, Photo Picker, release build & security checklist
+│   ├── android-release-compliance.md        # Target SDK 35, permission audit, Photo Picker, release build & security checklist
+│   └── qa-report.md                         # Pre-release QA report, test execution metrics, security findings & verification matrix
 │
 ├── helpdesk/                                # AI Help Desk Pack specifications (AI-readable Markdown)
 │   ├── README.md                            # Help Desk pack structure, build workflow, and converter
@@ -110,6 +111,7 @@ docs/
 - [docs/google-play/account-deletion.md](file:///c:/Users/aksha/OneDrive/Desktop/ISF%20-%20App/ISFApp-main/docs/google-play/account-deletion.md): Google Play-compliant account deletion and user data removal architecture, deletion vs retention matrix, security model, and verification results.
 - [docs/google-play/reviewer-access.md](file:///c:/Users/aksha/OneDrive/Desktop/ISF%20-%20App/ISFApp-main/docs/google-play/reviewer-access.md): Google Play reviewer authentication mechanism (zero external OTP dependency), isolated test accounts matrix (Student, Startup, Jury, Volunteer, Admin), Play Console App Access declaration, and automated security test suite.
 - [docs/google-play/android-release-compliance.md](file:///c:/Users/aksha/OneDrive/Desktop/ISF%20-%20App/ISFApp-main/docs/google-play/android-release-compliance.md): Android technical compliance audit (Target SDK 35, permission sanitization, contextual runtime permission UX, Android Photo Picker integration, R8 minification, secret isolation scan, and pre-launch checklist).
+- [docs/google-play/qa-report.md](file:///c:/Users/aksha/OneDrive/Desktop/ISF%20-%20App/ISFApp-main/docs/google-play/qa-report.md): Complete pre-release QA and security testing report (863 tests executed, 100% pass rate, functional testing across all 5 roles, RLS verification, IDOR prevention, Android viewport testing, and defect resolution log).
 
 ---
 
