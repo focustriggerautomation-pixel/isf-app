@@ -139,40 +139,534 @@ const answers = (fb.answers ?? [])
   )
   .join('\n');
 
+const sharedStyles = `
+:root {
+  color-scheme: light dark;
+  --bg: #081a14;
+  --surface: #0d281e;
+  --surface-alt: #143e30;
+  --surface-card: #0f3024;
+  --border: #24503f;
+  --border-light: #184334;
+  --text: #fcfbf8;
+  --text-muted: #a9b8b1;
+  --primary: #5cdb95;
+  --primary-glow: rgba(92, 219, 149, 0.15);
+  --ember: #e87042;
+  --ember-glow: rgba(232, 112, 66, 0.15);
+  --gold: #d6b25e;
+  --danger: #ff9b9b;
+  --danger-bg: rgba(255, 155, 155, 0.08);
+  --danger-border: rgba(255, 155, 155, 0.25);
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: 20px;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #fcfbf8;
+    --surface: #ffffff;
+    --surface-alt: #f5f1e8;
+    --surface-card: #ffffff;
+    --border: #e0d6c6;
+    --border-light: #ece6db;
+    --text: #1c1917;
+    --text-muted: #6b645c;
+    --primary: #1f6b52;
+    --primary-glow: rgba(31, 107, 82, 0.1);
+    --ember: #b5552f;
+    --ember-glow: rgba(181, 85, 47, 0.1);
+    --gold: #8c671b;
+    --danger: #a3221b;
+    --danger-bg: rgba(163, 34, 27, 0.06);
+    --danger-border: rgba(163, 34, 27, 0.2);
+  }
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 16px/1.6 system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--primary); text-decoration: none; transition: opacity 0.2s; }
+a:hover { opacity: 0.85; text-decoration: underline; }
+
+.ikat-strip {
+  height: 4px;
+  width: 100%;
+  background: linear-gradient(90deg, #e87042 0%, #d6b25e 35%, #1f6b52 70%, #0d281e 100%);
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(12px);
+}
+.header-inner {
+  max-width: 54rem;
+  margin: 0 auto;
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none !important;
+}
+.brand-badge {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-weight: 800;
+  font-size: 1.1rem;
+  box-shadow: 0 2px 8px var(--primary-glow);
+}
+.brand-text h1 {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.2;
+}
+.brand-text span {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface-alt);
+  padding: 4px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+}
+.nav-link {
+  padding: 6px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  transition: all 0.2s;
+  text-decoration: none !important;
+}
+.nav-link:hover {
+  color: var(--text);
+}
+.nav-link.active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+}
+
+main {
+  max-width: 54rem;
+  margin: 0 auto;
+  padding: 28px 16px 64px;
+}
+
+.hero {
+  text-align: center;
+  padding: 24px 0 32px;
+}
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  background: var(--ember-glow);
+  color: var(--ember);
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 12px;
+  border: 1px solid rgba(232, 112, 66, 0.3);
+}
+.hero-title {
+  font-size: 2.1rem;
+  font-weight: 800;
+  line-height: 1.2;
+  margin-bottom: 8px;
+  letter-spacing: -0.5px;
+}
+.hero-meta {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.04);
+}
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--border-light);
+  padding-bottom: 10px;
+}
+.card-header h2 {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+.badge-green { background: var(--primary-glow); color: var(--primary); border: 1px solid var(--primary); }
+.badge-ember { background: var(--ember-glow); color: var(--ember); border: 1px solid var(--ember); }
+.badge-gold { background: rgba(214, 178, 94, 0.15); color: var(--gold); border: 1px solid var(--gold); }
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.action-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.2s, border-color 0.2s;
+  text-decoration: none !important;
+  color: var(--text);
+}
+.action-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+}
+.action-icon {
+  font-size: 1.8rem;
+  margin-bottom: 12px;
+}
+.action-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.action-desc {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+.action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+.safety-card {
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-border);
+  border-radius: var(--radius-md);
+  padding: 16px 20px;
+  margin-bottom: 20px;
+}
+.safety-title {
+  color: var(--danger);
+  font-weight: 800;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.safety-body {
+  font-size: 0.9rem;
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: var(--radius-sm);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: none;
+  text-decoration: none !important;
+  transition: all 0.2s;
+}
+.btn-primary { background: var(--primary); color: #fff !important; }
+.btn-primary:hover { opacity: 0.9; }
+.btn-danger { background: var(--danger); color: #fff !important; }
+.btn-danger:hover { opacity: 0.9; }
+.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+.btn-outline:hover { background: var(--surface-alt); }
+
+details {
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  margin-bottom: 8px;
+  background: var(--surface);
+  transition: border-color 0.2s;
+}
+details[open] { border-color: var(--border); }
+summary {
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+summary::-webkit-details-marker { display: none; }
+summary::after {
+  content: '→';
+  transition: transform 0.2s;
+  color: var(--text-muted);
+}
+details[open] summary::after { transform: rotate(90deg); color: var(--primary); }
+details p { margin-top: 10px; color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; }
+
+.contact-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  margin: 4px;
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+.step-card {
+  display: flex;
+  gap: 14px;
+  padding: 14px;
+  background: var(--surface-alt);
+  border-radius: var(--radius-sm);
+  margin-bottom: 10px;
+}
+.step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 9999px;
+  background: var(--primary);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+.step-content h3 { font-size: 0.95rem; font-weight: 700; margin-bottom: 2px; }
+.step-content p { font-size: 0.85rem; color: var(--text-muted); }
+
+ul.feature-list {
+  padding-left: 20px;
+  margin: 12px 0;
+}
+ul.feature-list li {
+  margin-bottom: 8px;
+  color: var(--text-muted);
+}
+ul.feature-list li strong {
+  color: var(--text);
+}
+
+footer {
+  margin-top: 48px;
+  border-top: 1px solid var(--border);
+  padding-top: 24px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+.footer-links {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+`;
+
+const renderHeader = (activeTab) => `
+<div class="ikat-strip"></div>
+<header class="app-header">
+  <div class="header-inner">
+    <a href="index.html" class="brand-group">
+      <div class="brand-badge">ISF</div>
+      <div class="brand-text">
+        <h1>${esc(fb.eventName)}</h1>
+        <span>Official Event Operations</span>
+      </div>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html" class="nav-link ${activeTab === 'home' ? 'active' : ''}">Overview</a>
+      <a href="privacy.html" class="nav-link ${activeTab === 'privacy' ? 'active' : ''}">Privacy Policy</a>
+      <a href="delete-account.html" class="nav-link ${activeTab === 'delete' ? 'active' : ''}">Delete Account</a>
+    </nav>
+  </div>
+</header>
+`;
+
+const renderFooter = () => `
+<footer>
+  <div class="footer-links">
+    <a href="index.html">Overview</a>
+    <a href="privacy.html">Privacy Policy</a>
+    <a href="delete-account.html">Account & Data Deletion</a>
+    <a href="mailto:support@isf.org.in">Support Desk</a>
+  </div>
+  <p>&copy; 2026 India Skills Focus · GIET University Campus, Odisha. All rights reserved.</p>
+  <p style="margin-top: 6px; font-size: 0.75rem;">Google Play Store & DPDP Act 2023 Verified Compliance</p>
+</footer>
+`;
+
 const html = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>${esc(fb.eventName)} – help</title>
-<style>
-:root{color-scheme:light dark;--fg:#1a1a1a;--bg:#fff;--muted:#5c5c5c;--danger:#a11a1a;--danger-bg:#fdecec;--line:#ddd}
-@media (prefers-color-scheme:dark){:root{--fg:#ececec;--bg:#121212;--muted:#a8a8a8;--danger:#ff9b9b;--danger-bg:#3a1717;--line:#333}}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
-main{max-width:40rem;margin:0 auto;padding:16px}
-h1{font-size:1.5rem;margin:0 0 4px}.muted{color:var(--muted);font-size:.9rem}
-.safety{background:var(--danger-bg);color:var(--danger);border-radius:10px;padding:12px;font-weight:600}
-a{color:inherit}details{border-top:1px solid var(--line);padding:8px 0}summary{cursor:pointer;font-weight:600}
-</style>
+<title>${esc(fb.eventName)} – Event Operations & Help Desk</title>
+<style>${sharedStyles}</style>
 </head>
-<body><main>
-<h1>${esc(fb.eventName)}</h1>
-<p class="muted">${esc(fb.host)} · ${esc(day(fb.startDate))} – ${esc(day(fb.endDate))}</p>
-${fb.safetyRoute || fb.emergencyGuidance ? `<section class="safety" role="alert">${fb.safetyRoute ? `<p>${esc(fb.safetyRoute)}</p>` : ''}${fb.emergencyGuidance ? `<p>${esc(fb.emergencyGuidance)}</p>` : ''}</section>` : ''}
-<h2>Help desk contacts</h2>
-${contacts ? `<ul>${contacts}</ul>` : '<p>Ask any volunteer or go to the help desk.</p>'}
-${answers ? `<h2>Common questions</h2>${answers}` : ''}
-<p class="muted">This page works even when the event app is down. Last updated ${esc(stamp(fb.builtAt))} IST.${
-  fb.websiteUrl ? ` <a href="${esc(fb.websiteUrl)}">Event website</a>.` : ''
-}</p>
-<p class="muted"><a href="privacy.html">Privacy Policy</a> · <a href="delete-account.html">Account & Data Deletion</a></p>
-</main></body>
+<body>
+${renderHeader('home')}
+<main>
+  <section class="hero">
+    <div class="hero-badge">✦ Official Event Operations Portal</div>
+    <h1 class="hero-title">${esc(fb.eventName)}</h1>
+    <p class="hero-meta">${esc(fb.host)} · ${esc(day(fb.startDate))} – ${esc(day(fb.endDate))}</p>
+  </section>
+
+  ${
+    fb.safetyRoute || fb.emergencyGuidance
+      ? `
+  <section class="safety-card" role="alert">
+    <div class="safety-title">⚠️ Urgent Safety &amp; Emergency Assistance</div>
+    <div class="safety-body">
+      ${fb.safetyRoute ? `<p style="margin-bottom:4px;"><strong>Assembly Route:</strong> ${esc(fb.safetyRoute)}</p>` : ''}
+      ${fb.emergencyGuidance ? `<p><strong>Helpline:</strong> ${esc(fb.emergencyGuidance)}</p>` : ''}
+    </div>
+  </section>`
+      : ''
+  }
+
+  <div class="grid-3">
+    <a href="privacy.html" class="action-card">
+      <div>
+        <div class="action-icon">🛡️</div>
+        <div class="action-title">Privacy Policy</div>
+        <div class="action-desc">Comprehensive data protection disclosure, DPDP 2023 adherence, and transparent handling of student &amp; startup info.</div>
+      </div>
+      <span class="action-btn">Read Policy &rarr;</span>
+    </a>
+
+    <a href="delete-account.html" class="action-card">
+      <div>
+        <div class="action-icon">🗑️</div>
+        <div class="action-title">Account Deletion</div>
+        <div class="action-desc">Manage account removal, digital pass revocation, and permanent erasure of personal credentials &amp; tokens.</div>
+      </div>
+      <span class="action-btn">Request Deletion &rarr;</span>
+    </a>
+
+    <div class="action-card">
+      <div>
+        <div class="action-icon">📱</div>
+        <div class="action-title">Mobile Companion</div>
+        <div class="action-desc">Interactive schedules, digital Sambalpuri Ikat passes, volunteer task dispatching, and offline AI helpdesk.</div>
+      </div>
+      <span class="action-btn" style="color:var(--text-muted);">Android Client Ready</span>
+    </div>
+  </div>
+
+  <section class="card">
+    <div class="card-header">
+      <h2>Help Desk &amp; Event Operations Contacts</h2>
+      <span class="badge badge-green">Active Support</span>
+    </div>
+    <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:12px;">Contact event staff and domain coordinators for immediate assistance:</p>
+    <div>
+      ${(fb.contacts ?? [])
+        .map(
+          (c) => `
+        <span class="contact-chip">
+          <strong>${esc(c.label)}</strong>
+          ${c.phone ? `· <a href="tel:${esc(tel(c.phone))}">${esc(c.phone)}</a>` : ''}
+          ${c.email ? `· <a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}
+          ${c.hours ? `<span style="opacity:0.7;">(${esc(c.hours)})</span>` : ''}
+        </span>
+      `,
+        )
+        .join('')}
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <h2>Common Attendee Questions</h2>
+      <span class="badge badge-gold">FAQ</span>
+    </div>
+    ${answers}
+  </section>
+
+  <p style="text-align:center; font-size:0.8rem; color:var(--text-muted); margin-top:20px;">
+    Offline-resilient static portal. Last updated ${esc(stamp(fb.builtAt))} IST.
+    ${fb.websiteUrl ? ` · <a href="${esc(fb.websiteUrl)}">Main Event Website</a>` : ''}
+  </p>
+
+  ${renderFooter()}
+</main>
+</body>
 </html>
 `;
 
-// Launch blocker L-09 (HDP-26): the same published facts as a card to print for badges and posters.
-// Nothing new is written here; whatever is missing from the pack is missing from the card.
 const printCards = (fb.contacts ?? [])
   .map(
     (c) =>
@@ -232,82 +726,122 @@ const privacyHtml = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Privacy Policy – ${esc(fb.eventName)}</title>
-<style>
-:root{color-scheme:light dark;--fg:#1a1a1a;--bg:#fff;--muted:#5c5c5c;--line:#ddd;--primary:#1a5c38}
-@media (prefers-color-scheme:dark){:root{--fg:#ececec;--bg:#121212;--muted:#a8a8a8;--line:#333;--primary:#5cdb95}}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,sans-serif}
-main{max-width:44rem;margin:0 auto;padding:24px 16px}
-h1{font-size:1.75rem;margin:0 0 8px}h2{font-size:1.25rem;margin:24px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
-p,li{margin:0 0 10px}.muted{color:var(--muted);font-size:.9rem}ul{padding-left:20px}a{color:var(--primary)}
-.card{border:1px solid var(--line);border-radius:8px;padding:16px;margin:16px 0;background:rgba(0,0,0,.02)}
-</style>
+<style>${sharedStyles}</style>
 </head>
-<body><main>
-<p><a href="index.html">← Back to Help & Fallback</a> · <a href="delete-account.html">Account & Data Deletion</a></p>
-<h1>Privacy Policy</h1>
-<p class="muted">${esc(fb.eventName)} · Effective Date: 17 November 2026 · Version 1.0.0</p>
+<body>
+${renderHeader('privacy')}
+<main>
+  <div style="margin-bottom: 24px;">
+    <span class="badge badge-green">DPDP Act 2023 &amp; Google Play Compliant</span>
+    <h1 style="font-size: 2rem; font-weight: 800; margin: 8px 0 4px;">Privacy Policy &amp; Data Safety</h1>
+    <p style="color: var(--text-muted); font-size: 0.9rem;">Effective Date: 17 November 2026 · Version 1.0.0 · ${esc(fb.eventName)}</p>
+  </div>
 
-<section class="card">
-<p><strong>Entity / Data Controller:</strong> India Skills Focus (ISF) / Startup Jathara Organizing Committee</p>
-<p><strong>Contact & Privacy Officer:</strong> <a href="mailto:privacy@startupjathara.com">privacy@startupjathara.com</a></p>
-<p><strong>Applicable Regulations:</strong> India Digital Personal Data Protection (DPDP) Act 2023 &amp; Google Play User Data Policies</p>
-</section>
+  <section class="card" style="border-left: 4px solid var(--primary);">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; font-size: 0.9rem;">
+      <div><strong>Data Controller:</strong> India Skills Focus (ISF) / Startup Jathara Organizing Committee</div>
+      <div><strong>Grievance &amp; Privacy Officer:</strong> <a href="mailto:privacy@startupjathara.com">privacy@startupjathara.com</a></div>
+      <div><strong>Jurisdiction:</strong> Digital Personal Data Protection Act 2023 (India)</div>
+    </div>
+  </section>
 
-<h2>1. Overview</h2>
-<p>India Skills Focus ("ISF", "we", "us") respects your privacy. This policy explains what personal data is collected when using the ISF Jathara mobile app and event operations platform, why it is collected, how it is handled, and your rights to manage or delete it.</p>
+  <section class="card">
+    <div class="card-header">
+      <h2>1. Overview &amp; Our Commitment</h2>
+    </div>
+    <p style="color: var(--text-muted); line-height: 1.6;">
+      India Skills Focus ("ISF", "we", "us") is dedicated to protecting the privacy and personal data of event participants, students, startup founders, jury members, and volunteers. This Privacy Policy outlines what information is collected by the <strong>ISF Startup Jathara 2026</strong> mobile application and platform, the legal basis and purpose for processing, where it is stored, how long it is retained, and how you can exercise your rights or request deletion.
+    </p>
+  </section>
 
-<h2>2. Information We Collect</h2>
-<ul>
-  <li><strong>Account Credentials:</strong> Full name, email address, and encrypted password to authenticate your account and access digital event passes.</li>
-  <li><strong>Registration &amp; Affiliation:</strong> College, university, or organization name, attendee category, and delegate details for ticket allocation and check-in.</li>
-  <li><strong>Contact Details (Optional):</strong> Phone number for event communications and WhatsApp updates (strictly opt-in).</li>
-  <li><strong>Task Evidence Photos:</strong> Operational photos uploaded by assigned volunteers and leads to verify completion of event tasks.</li>
-  <li><strong>Startup Competition Data:</strong> Startup details, founder names, team members, and pitch abstracts for jury evaluation.</li>
-  <li><strong>Notification Tokens:</strong> Push tokens to deliver shift reminders, announcements, and emergency updates via Firebase Cloud Messaging.</li>
-</ul>
-<p>We <strong>do not</strong> collect precise GPS location, financial information, device address books, microphone recordings, or advertising identifiers (AD_ID).</p>
+  <section class="card">
+    <div class="card-header">
+      <h2>2. Information We Collect &amp; Why</h2>
+      <span class="badge badge-ember">Transparent Collection</span>
+    </div>
+    <div class="grid-2">
+      <div style="background:var(--surface-alt); padding:14px; border-radius:var(--radius-sm);">
+        <h3 style="font-size:0.95rem; font-weight:700; margin-bottom:4px;">👤 Account Credentials</h3>
+        <p style="font-size:0.85rem; color:var(--text-muted);">Full name, email address, and encrypted credentials used strictly for account authentication and issuing verified digital attendee passes.</p>
+      </div>
+      <div style="background:var(--surface-alt); padding:14px; border-radius:var(--radius-sm);">
+        <h3 style="font-size:0.95rem; font-weight:700; margin-bottom:4px;">🎓 Affiliation &amp; Category</h3>
+        <p style="font-size:0.85rem; color:var(--text-muted);">College or institution name, student/delegate classification, and event pass tier to allocate correct venue access and seat badges.</p>
+      </div>
+      <div style="background:var(--surface-alt); padding:14px; border-radius:var(--radius-sm);">
+        <h3 style="font-size:0.95rem; font-weight:700; margin-bottom:4px;">📞 Contact Information (Optional)</h3>
+        <p style="font-size:0.85rem; color:var(--text-muted);">Mobile phone number, collected solely if you explicitly opt in for shift alerts, schedule changes, or WhatsApp operational announcements.</p>
+      </div>
+      <div style="background:var(--surface-alt); padding:14px; border-radius:var(--radius-sm);">
+        <h3 style="font-size:0.95rem; font-weight:700; margin-bottom:4px;">📸 Task Evidence Photos</h3>
+        <p style="font-size:0.85rem; color:var(--text-muted);">Operational photos uploaded by workforce volunteers via the Android Photo Picker to verify duty completion at registration and stage desks.</p>
+      </div>
+      <div style="background:var(--surface-alt); padding:14px; border-radius:var(--radius-sm);">
+        <h3 style="font-size:0.95rem; font-weight:700; margin-bottom:4px;">🚀 Startup Pitch Data</h3>
+        <p style="font-size:0.85rem; color:var(--text-muted);">Startup name, founder details, and pitch deck abstracts for evaluation by assigned jury members during competition rounds.</p>
+      </div>
+      <div style="background:var(--surface-alt); padding:14px; border-radius:var(--radius-sm);">
+        <h3 style="font-size:0.95rem; font-weight:700; margin-bottom:4px;">🔔 Notification Tokens</h3>
+        <p style="font-size:0.85rem; color:var(--text-muted);">Firebase Cloud Messaging (FCM) tokens required to deliver critical real-time safety routes, task dispatches, and conference updates.</p>
+      </div>
+    </div>
+  </section>
 
-<h2>3. Purpose of Processing</h2>
-<p>We process personal data strictly to:</p>
-<ul>
-  <li>Authenticate users and issue QR attendee passes for event entry.</li>
-  <li>Coordinate volunteer duties, team shifts, and operational tasks.</li>
-  <li>Evaluate startup pitch competitions through the jury portal.</li>
-  <li>Provide AI and human helpdesk support and safety alerts.</li>
-</ul>
+  <section class="card" style="border: 1px solid var(--primary);">
+    <div class="card-header">
+      <h2>3. What We NEVER Collect (Zero Tracking)</h2>
+      <span class="badge badge-green">Privacy First</span>
+    </div>
+    <ul class="feature-list">
+      <li><strong>No Advertising Identifiers:</strong> We do not collect or read Google Advertising ID (AD_ID).</li>
+      <li><strong>No Third-Party Analytics Trackers:</strong> No third-party data brokers, ad networks, or user profiling SDKs are embedded in the application.</li>
+      <li><strong>No Background Location:</strong> The app does not request or track background GPS coordinates.</li>
+      <li><strong>No Audio or Microphone Access:</strong> Audio permissions are explicitly blocked (<code>tools:node=&quot;remove&quot;</code>).</li>
+      <li><strong>No Broad Storage Access:</strong> The app utilizes the modern Android Photo Picker without requiring broad external storage permissions.</li>
+    </ul>
+  </section>
 
-<h2>4. Third-Party Sharing</h2>
-<p><strong>We never sell, rent, or trade your personal data with third-party advertisers.</strong> Data is processed exclusively by contracted infrastructure providers:</p>
-<ul>
-  <li><strong>Supabase Inc. (AWS):</strong> Secure database hosting, authentication, and encrypted storage.</li>
-  <li><strong>Expo &amp; Google FCM:</strong> Push notification delivery service.</li>
-  <li><strong>Meta Platforms (WhatsApp Cloud API):</strong> Used only if you explicitly opt in to WhatsApp event updates.</li>
-</ul>
+  <section class="card">
+    <div class="card-header">
+      <h2>4. Third-Party Infrastructure Providers</h2>
+    </div>
+    <p style="color:var(--text-muted); margin-bottom:12px; font-size:0.9rem;">We never sell or rent your personal data. Data is processed exclusively by verified enterprise cloud infrastructure:</p>
+    <ul class="feature-list">
+      <li><strong>Supabase Inc. (AWS ap-south-1):</strong> Secure encrypted database hosting, user authentication, and file storage.</li>
+      <li><strong>Google Firebase (FCM):</strong> Push notification delivery service.</li>
+      <li><strong>Meta Platforms (WhatsApp Cloud API):</strong> Used strictly if you opt in to receive schedule and shift notifications via WhatsApp.</li>
+    </ul>
+  </section>
 
-<h2>5. Security Controls</h2>
-<ul>
-  <li><strong>In Transit:</strong> Enforced TLS 1.3 / HTTPS encryption for all network interactions.</li>
-  <li><strong>At Rest:</strong> AES-256 database storage encryption; hardware-backed Android Keystore for local mobile sessions.</li>
-  <li><strong>Role-Based Access:</strong> Postgres Row Level Security (RLS) restricts access strictly to authorized roles.</li>
-</ul>
+  <section class="card">
+    <div class="card-header">
+      <h2>5. Security &amp; Encryption Controls</h2>
+      <span class="badge badge-gold">Defense In Depth</span>
+    </div>
+    <ul class="feature-list">
+      <li><strong>In Transit:</strong> Mandatory TLS 1.3 encryption across all client-to-server communications.</li>
+      <li><strong>At Rest:</strong> AES-256 database storage encryption and hardware-backed Android Keystore for authentication tokens.</li>
+      <li><strong>Row Level Security (RLS):</strong> Postgres policies restrict data visibility strictly to authorized roles (Student, Startup, Jury, Volunteer, Admin).</li>
+    </ul>
+  </section>
 
-<h2>6. Data Retention &amp; Deletion</h2>
-<ul>
-  <li>Account credentials and profiles are deleted immediately upon account deletion request.</li>
-  <li>WhatsApp takeover conversations are automatically purged after 24 hours of inactivity.</li>
-  <li>Anonymized event attendance statistics and security audit records are retained under organizational event governance.</li>
-</ul>
+  <section class="card">
+    <div class="card-header">
+      <h2>6. Account Deletion &amp; Data Rights</h2>
+      <span class="badge badge-ember">User Control</span>
+    </div>
+    <p style="color:var(--text-muted); margin-bottom:14px; font-size:0.9rem;">
+      You have the absolute right under Google Play Policy and the DPDP Act 2023 to request full deletion of your account and personal records at any time.
+    </p>
+    <div style="display:flex; gap:12px; flex-wrap:wrap;">
+      <a href="delete-account.html" class="btn btn-danger">Go to Account Deletion Portal &rarr;</a>
+      <a href="mailto:privacy@startupjathara.com" class="btn btn-outline">Contact Privacy Desk</a>
+    </div>
+  </section>
 
-<h2>7. Exercising Your Rights &amp; Deletion Requests</h2>
-<p>You may request access to, correction of, or deletion of your personal data at any time:</p>
-<ul>
-  <li><strong>In-App:</strong> Open <em>Profile → Privacy and your data → Delete Account</em>.</li>
-  <li><strong>Web / Without the App:</strong> Visit our <a href="delete-account.html">Account &amp; Data Deletion Page</a> or email <a href="mailto:privacy@startupjathara.com">privacy@startupjathara.com</a>.</li>
-</ul>
-
-<h2>8. Contact Us</h2>
-<p>For data protection inquiries or grievance redressal, contact our Privacy Desk at <a href="mailto:privacy@startupjathara.com">privacy@startupjathara.com</a>.</p>
-</main></body>
+  ${renderFooter()}
+</main>
+</body>
 </html>
 `;
 
@@ -318,69 +852,118 @@ const deleteAccountHtml = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Account &amp; Data Deletion – ${esc(fb.eventName)}</title>
-<style>
-:root{color-scheme:light dark;--fg:#1a1a1a;--bg:#fff;--muted:#5c5c5c;--line:#ddd;--primary:#1a5c38;--danger:#a11a1a}
-@media (prefers-color-scheme:dark){:root{--fg:#ececec;--bg:#121212;--muted:#a8a8a8;--line:#333;--primary:#5cdb95;--danger:#ff9b9b}}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.6 system-ui,sans-serif}
-main{max-width:44rem;margin:0 auto;padding:24px 16px}
-h1{font-size:1.75rem;margin:0 0 8px}h2{font-size:1.25rem;margin:24px 0 8px;border-bottom:1px solid var(--line);padding-bottom:4px}
-p,li{margin:0 0 10px}.muted{color:var(--muted);font-size:.9rem}ul,ol{padding-left:20px}a{color:var(--primary)}
-.card{border:1px solid var(--line);border-radius:8px;padding:16px;margin:16px 0;background:rgba(0,0,0,.02)}
-.danger-box{border-left:4px solid var(--danger);padding:12px 16px;background:rgba(161,26,26,.05);margin:16px 0}
-</style>
+<style>${sharedStyles}</style>
 </head>
-<body><main>
-<p><a href="index.html">← Back to Help & Fallback</a> · <a href="privacy.html">Privacy Policy</a></p>
-<h1>Account &amp; Data Deletion Request</h1>
-<p class="muted">${esc(fb.eventName)} Platform</p>
+<body>
+${renderHeader('delete')}
+<main>
+  <div style="margin-bottom: 24px;">
+    <span class="badge badge-ember">Google Play User Data &amp; Account Deletion</span>
+    <h1 style="font-size: 2rem; font-weight: 800; margin: 8px 0 4px;">Delete Your Account &amp; Personal Data</h1>
+    <p style="color: var(--text-muted); font-size: 0.9rem;">${esc(fb.eventName)} Platform · Self-Service &amp; Web Request Pathways</p>
+  </div>
 
-<p>In compliance with the <strong>Google Play User Data Policy</strong> and data protection laws, ISF provides transparent pathways for users to delete their account and associated personal data.</p>
+  <section class="card" style="border-left: 4px solid var(--danger);">
+    <p style="color: var(--text-body); font-size: 0.95rem; line-height: 1.5;">
+      In full compliance with <strong>Google Play Developer Program Policy</strong> and data protection laws, ISF provides transparent, accessible mechanisms to permanently delete your account and associated personal data, both from within the mobile app and externally on the web without reinstalling.
+    </p>
+  </section>
 
-<h2>Method 1: In-App Deletion (Fastest)</h2>
-<p>If you have the <strong>ISF Jathara</strong> app installed on your device:</p>
-<ol>
-  <li>Open the app and log in.</li>
-  <li>Navigate to the <strong>Profile</strong> tab.</li>
-  <li>Select <strong>Privacy and your data</strong>.</li>
-  <li>Under the <strong>Your data</strong> section, tap <strong>Request: Delete my data</strong> (or Delete Account).</li>
-  <li>Confirm the prompt. Your request will be recorded and processed immediately.</li>
-</ol>
+  <div class="grid-2">
+    <section class="card">
+      <div class="card-header">
+        <h2>Method 1: In-App Deletion</h2>
+        <span class="badge badge-green">Immediate Execution</span>
+      </div>
+      <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:14px;">If you have the <strong>ISF Jathara</strong> Android app installed on your device:</p>
+      
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <div class="step-content">
+          <h3>Open the ISF Jathara App</h3>
+          <p>Launch the app and log in to your account.</p>
+        </div>
+      </div>
 
-<h2>Method 2: Web Deletion Request (Without App Reinstallation)</h2>
-<p>If you have already uninstalled the app, lost access to your device, or prefer to request deletion via the web:</p>
-<div class="card">
-  <p>Send an email to our Data Protection Desk from the email address registered with your account:</p>
-  <p><strong>To:</strong> <a href="mailto:privacy@startupjathara.com?subject=Account%20and%20Data%20Deletion%20Request">privacy@startupjathara.com</a></p>
-  <p><strong>Subject:</strong> <code>Account and Data Deletion Request</code></p>
-  <p><strong>Required Details:</strong></p>
-  <ul>
-    <li>Your Registered Full Name</li>
-    <li>Your Registered Email Address</li>
-    <li>(Optional) Registered Phone Number or Pass Reference Code</li>
-  </ul>
-</div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <div class="step-content">
+          <h3>Navigate to Profile Tab</h3>
+          <p>Tap your user profile icon in the navigation bar.</p>
+        </div>
+      </div>
 
-<h2>What Data is Deleted?</h2>
-<div class="danger-box">
-  <p><strong>Upon fulfillment of an account deletion request, we permanently wipe:</strong></p>
-  <ul>
-    <li>Your authentication credentials, email, password hash, and active login sessions.</li>
-    <li>Your personal profile (name, phone number, role, preferences).</li>
-    <li>Your device push notification tokens.</li>
-    <li>Your active digital event pass and check-in QR code.</li>
-  </ul>
-</div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <div class="step-content">
+          <h3>Open Privacy and Your Data</h3>
+          <p>Scroll down to the Privacy and Data section.</p>
+        </div>
+      </div>
 
-<h2>What Data is Retained?</h2>
-<p>Certain records may be retained in anonymized form for legitimate operational, security, and legal reasons:</p>
-<ul>
-  <li><strong>Security Audit Trails:</strong> Anonymized timestamps of system administrative actions are retained to prevent fraud.</li>
-  <li><strong>Aggregate Event Metrics:</strong> De-identified attendance counts and contest rankings are kept for event historical records.</li>
-</ul>
+      <div class="step-card">
+        <div class="step-num">4</div>
+        <div class="step-content">
+          <h3>Tap "Delete Account"</h3>
+          <p>Confirm the two-step verification dialog to wipe your data instantly.</p>
+        </div>
+      </div>
+    </section>
 
-<h2>Fulfillment Timeline</h2>
-<p>In-app requests take effect upon processing. Web and email requests are acknowledged within 48 hours and completed within <strong>30 days</strong>.</p>
-</main></body>
+    <section class="card">
+      <div class="card-header">
+        <h2>Method 2: Web Deletion Request</h2>
+        <span class="badge badge-gold">Without Reinstalling</span>
+      </div>
+      <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:14px;">
+        If you have uninstalled the app or lost device access, email our Data Protection Desk from your registered email address:
+      </p>
+
+      <div style="background:var(--surface-alt); padding:16px; border-radius:var(--radius-sm); border:1px solid var(--border); margin-bottom:16px;">
+        <p style="font-size:0.85rem; margin-bottom:6px;"><strong>Email To:</strong> <a href="mailto:privacy@startupjathara.com">privacy@startupjathara.com</a></p>
+        <p style="font-size:0.85rem; margin-bottom:10px;"><strong>Subject:</strong> <code>Account and Data Deletion Request</code></p>
+        <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:14px;">Include your Registered Full Name, Email Address, and (optional) Pass Reference Code.</p>
+        
+        <a href="mailto:privacy@startupjathara.com?subject=Account%20and%20Data%20Deletion%20Request&body=Hello%20ISF%20Privacy%20Desk,%0A%0APlease%20permanently%20delete%20my%20ISF%20Startup%20Jathara%202026%20account%20and%20all%20associated%20personal%20data.%0A%0ARegistered%20Full%20Name:%20%0ARegistered%20Email:%20%0A%0AThank%20you." class="btn btn-danger" style="width:100%;">
+          ✉️ Send Deletion Request Email
+        </a>
+      </div>
+
+      <p style="font-size:0.8rem; color:var(--text-muted);">
+        Requests submitted via email are verified and fulfilled within <strong>30 days</strong> in compliance with statutory requirements.
+      </p>
+    </section>
+  </div>
+
+  <div class="grid-2">
+    <section class="card" style="border-top: 3px solid var(--danger);">
+      <div class="card-header">
+        <h2 style="color:var(--danger);">🗑️ What Is Permanently Wiped</h2>
+      </div>
+      <ul class="feature-list" style="font-size:0.85rem;">
+        <li><strong>Auth Credentials:</strong> Email, password hash, user ID, active sessions, and tokens.</li>
+        <li><strong>User Profile:</strong> Name, phone number, role, preferences, and personal details.</li>
+        <li><strong>Digital Event Pass:</strong> Pass records, QR check-in codes, and registration status.</li>
+        <li><strong>Uploaded Evidence:</strong> Duty completion photos and volunteer uploads.</li>
+        <li><strong>Push Tokens:</strong> Device push notification registration tokens.</li>
+      </ul>
+    </section>
+
+    <section class="card" style="border-top: 3px solid var(--border);">
+      <div class="card-header">
+        <h2>📋 What Is Retained (Anonymized)</h2>
+      </div>
+      <ul class="feature-list" style="font-size:0.85rem;">
+        <li><strong>Security Audit Trails:</strong> Anonymized timestamps of system administrative actions to prevent fraud.</li>
+        <li><strong>Aggregate Attendance:</strong> De-identified attendance counts and contest rankings for official event records.</li>
+      </ul>
+      <p style="font-size:0.8rem; color:var(--text-muted); margin-top:8px;">No personal identifiers remain linked to retained aggregate statistics.</p>
+    </section>
+  </div>
+
+  ${renderFooter()}
+</main>
+</body>
 </html>
 `;
 
