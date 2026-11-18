@@ -63,7 +63,12 @@ if (!fb) {
     emergencyGuidance: 'Medical helpline: +91 6857 249 999 · Event Control Desk: +91 9437 000 000',
     contacts: [
       { label: 'Event Help Desk', email: 'support@isf.org.in', hours: '8:00 AM – 8:00 PM IST' },
-      { label: 'Privacy & Grievance Desk', email: 'privacy@startupjathara.com', hours: 'Standard Business Hours' },
+      {
+        label: 'Privacy & Grievance Desk',
+        url: 'https://www.focustriggerautomation.com/contact',
+        email: 'privacy@startupjathara.com',
+        hours: 'Standard Business Hours',
+      },
     ],
     answers: [
       {
@@ -559,7 +564,8 @@ const renderFooter = () => `
     <a href="index.html">Overview</a>
     <a href="privacy.html">Privacy Policy</a>
     <a href="delete-account.html">Account & Data Deletion</a>
-    <a href="mailto:support@isf.org.in">Support Desk</a>
+    <a href="https://www.focustriggerautomation.com/contact" target="_blank" rel="noopener">Contact Desk</a>
+    <a href="mailto:support@isf.org.in">Email Support</a>
   </div>
   <p>&copy; 2026 India Skills Focus · GIET University Campus, Odisha. All rights reserved.</p>
   <p style="margin-top: 6px; font-size: 0.75rem;">Google Play Store & DPDP Act 2023 Verified Compliance</p>
@@ -638,6 +644,7 @@ ${renderHeader('home')}
           (c) => `
         <span class="contact-chip">
           <strong>${esc(c.label)}</strong>
+          ${c.url ? `· <a href="${esc(c.url)}" target="_blank" rel="noopener">Contact Portal</a>` : ''}
           ${c.phone ? `· <a href="tel:${esc(tel(c.phone))}">${esc(c.phone)}</a>` : ''}
           ${c.email ? `· <a href="mailto:${esc(c.email)}">${esc(c.email)}</a>` : ''}
           ${c.hours ? `<span style="opacity:0.7;">(${esc(c.hours)})</span>` : ''}
@@ -740,7 +747,7 @@ ${renderHeader('privacy')}
   <section class="card" style="border-left: 4px solid var(--primary);">
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; font-size: 0.9rem;">
       <div><strong>Data Controller:</strong> India Skills Focus (ISF) / Startup Jathara Organizing Committee</div>
-      <div><strong>Grievance &amp; Privacy Officer:</strong> <a href="mailto:privacy@startupjathara.com">privacy@startupjathara.com</a></div>
+      <div><strong>Grievance &amp; Privacy Desk:</strong> <a href="https://www.focustriggerautomation.com/contact" target="_blank" rel="noopener">focustriggerautomation.com/contact</a> · <a href="mailto:privacy@startupjathara.com">privacy@startupjathara.com</a></div>
       <div><strong>Jurisdiction:</strong> Digital Personal Data Protection Act 2023 (India)</div>
     </div>
   </section>
@@ -835,7 +842,7 @@ ${renderHeader('privacy')}
     </p>
     <div style="display:flex; gap:12px; flex-wrap:wrap;">
       <a href="delete-account.html" class="btn btn-danger">Go to Account Deletion Portal &rarr;</a>
-      <a href="mailto:privacy@startupjathara.com" class="btn btn-outline">Contact Privacy Desk</a>
+      <a href="https://www.focustriggerautomation.com/contact" target="_blank" rel="noopener" class="btn btn-outline">🌐 Contact Privacy Desk</a>
     </div>
   </section>
 
@@ -916,11 +923,17 @@ ${renderHeader('delete')}
         <span class="badge badge-gold">Without Reinstalling</span>
       </div>
       <p style="color:var(--text-muted); font-size:0.85rem; margin-bottom:14px;">
-        If you have uninstalled the app or lost device access, email our Data Protection Desk from your registered email address:
+        If you have uninstalled the app or lost device access, submit your deletion request online or via email:
       </p>
 
       <div style="background:var(--surface-alt); padding:16px; border-radius:var(--radius-sm); border:1px solid var(--border); margin-bottom:16px;">
-        <p style="font-size:0.85rem; margin-bottom:6px;"><strong>Email To:</strong> <a href="mailto:privacy@startupjathara.com">privacy@startupjathara.com</a></p>
+        <p style="font-size:0.85rem; margin-bottom:8px;"><strong>Option A (Direct Web Form):</strong></p>
+        <a href="https://www.focustriggerautomation.com/contact" target="_blank" rel="noopener" class="btn btn-primary" style="width:100%; margin-bottom:14px;">
+          🌐 Submit via Contact Form (focustriggerautomation.com/contact)
+        </a>
+
+        <p style="font-size:0.85rem; margin-bottom:6px;"><strong>Option B (Email Request):</strong></p>
+        <p style="font-size:0.85rem; margin-bottom:4px;"><strong>To:</strong> <a href="mailto:privacy@startupjathara.com">privacy@startupjathara.com</a></p>
         <p style="font-size:0.85rem; margin-bottom:10px;"><strong>Subject:</strong> <code>Account and Data Deletion Request</code></p>
         <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:14px;">Include your Registered Full Name, Email Address, and (optional) Pass Reference Code.</p>
         
