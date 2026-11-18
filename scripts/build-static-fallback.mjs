@@ -385,10 +385,29 @@ p,li{margin:0 0 10px}.muted{color:var(--muted);font-size:.9rem}ul,ol{padding-lef
 `;
 
 mkdirSync(join(out, 'help'), { recursive: true });
+mkdirSync(join(out, 'privacy'), { recursive: true });
+mkdirSync(join(out, 'delete-account'), { recursive: true });
 writeFileSync(join(out, 'print.html'), printHtml);
 writeFileSync(join(out, 'index.html'), html);
 writeFileSync(join(out, 'privacy.html'), privacyHtml);
+writeFileSync(join(out, 'privacy', 'index.html'), privacyHtml);
 writeFileSync(join(out, 'delete-account.html'), deleteAccountHtml);
+writeFileSync(join(out, 'delete-account', 'index.html'), deleteAccountHtml);
+writeFileSync(
+  join(out, 'vercel.json'),
+  JSON.stringify(
+    {
+      cleanUrls: true,
+      trailingSlash: false,
+      rewrites: [
+        { source: '/privacy', destination: '/privacy.html' },
+        { source: '/delete-account', destination: '/delete-account.html' },
+      ],
+    },
+    null,
+    2,
+  ),
+);
 writeFileSync(join(out, 'fallback.json'), JSON.stringify(fb, null, 2));
 writeFileSync(join(out, '.nojekyll'), '');
 
