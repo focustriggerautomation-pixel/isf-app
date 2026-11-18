@@ -179,7 +179,6 @@ describe('Google Play Account Deletion (TASK 3)', () => {
   });
 
   it('allows account re-registration with the same email after deletion', async () => {
-    const email = 'visitor-1@test.local';
     await call(deleteMyAccount, visitor1, { confirmation: 'DELETE' });
 
     // User is completely deleted

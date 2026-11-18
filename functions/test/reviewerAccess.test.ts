@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { readTeamCoordinator, writeTeamCoordinator } from '../src/core/coordinators';
 import { changeRegistrationStatus, createRegistration } from '../src/registrations';
-import { approveTask, createTask, transitionTask } from '../src/tasks';
+import { createTask, transitionTask } from '../src/tasks';
 import { setJuryPanel, setJuryRoundStatus, upsertJuryRound } from '../src/jury/rounds';
 import { upsertJuryCriterion, upsertJuryEntry } from '../src/jury/setup';
 import { saveJuryScore } from '../src/jury/scores';
@@ -9,7 +9,7 @@ import { setUserRole } from '../src/roles';
 import { db } from '../src/core/db';
 import { testPg } from './support/setup';
 import { asClient } from './support/testDb';
-import { approve, call, count, createUser, expectError, opId, row, seedTeams, uid, type TestUser } from './helpers';
+import { approve, call, createUser, expectError, opId, row, seedTeams, uid, type TestUser } from './helpers';
 
 // Reviewer Identities
 const revStudent: TestUser = {

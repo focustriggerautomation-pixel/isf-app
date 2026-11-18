@@ -12,7 +12,7 @@
  * - Error boundary & crash recovery (AppErrorBoundary)
  */
 import React from 'react';
-import { Dimensions, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react-native';
 import { ROLES, type Role } from '@isf/shared';
 import { ROLE_GROUP, ROLE_TABS, roleHome } from '@/navigation/roles';
