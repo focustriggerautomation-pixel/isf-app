@@ -19,6 +19,7 @@
     "format:check": "prettier --check .",
     "seed": "tsx --env-file-if-exists=.env scripts/seed.ts",
     "provision:reviewers": "tsx --env-file-if-exists=.env scripts/provision-reviewer-accounts.ts",
+    "build:static": "node --env-file=.env scripts/build-static-fallback.mjs",
     "build:functions": "npm run build -w @isf/functions",
     "db:start": "npx supabase start",
     "db:reset": "npx supabase db reset",
