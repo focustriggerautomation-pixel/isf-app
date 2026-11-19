@@ -16,7 +16,7 @@ const googleServicesJson = process.env.GOOGLE_SERVICES_JSON;
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
-  name: IS_PROD ? 'ISF Jathara' : 'ISF Jathara (Dev)',
+  name: IS_PROD ? 'ISF' : 'ISF (Dev)',
   owner: 'focus-trigger-automation',
   slug: 'isf-app',
   scheme: 'isfjathara',
