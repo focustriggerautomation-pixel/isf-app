@@ -25,7 +25,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   icon: './assets/icon.png',
   userInterfaceStyle: 'automatic',
   ios: {
-    bundleIdentifier: `org.isf.jathara${suffix}`,
+    bundleIdentifier: `org.isf.startupjathara${suffix}`,
     supportsTablet: true,
     infoPlist: {
       NSCameraUsageDescription: 'The camera is used by registration desk staff to scan visitor QR passes.',
@@ -34,7 +34,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     },
   },
   android: {
-    package: `org.isf.jathara${suffix}`,
+    package: `org.isf.startupjathara${suffix}`,
     adaptiveIcon: {
       foregroundImage: './assets/adaptive-icon.png',
       backgroundColor: '#ffffff',
