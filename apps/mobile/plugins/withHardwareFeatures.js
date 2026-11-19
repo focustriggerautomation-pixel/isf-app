@@ -24,9 +24,7 @@ const withHardwareFeatures = (config) => {
     ];
 
     for (const feature of optionalFeatures) {
-      const existing = manifest['uses-feature'].find(
-        (f) => f.$ && f.$['android:name'] === feature
-      );
+      const existing = manifest['uses-feature'].find((f) => f.$ && f.$['android:name'] === feature);
       if (existing) {
         existing.$['android:required'] = 'false';
       } else {
