@@ -15,6 +15,7 @@ import { checkSafety, publishedContacts } from './s04-safety';
 import { stripSecrets } from './s05-secrets';
 import { byId, labelOf, match } from './s06-matcher';
 import { search } from './s07-search';
+import { searchSchedule } from './s07-search/schedule';
 import { fillTemplate, type LookupBreaker } from './s08-lookup';
 import { aiStep } from './s09-ai';
 import { audienceAllows, classifyInput, isExpired, leaksPersonalData, publishedTokens } from './s10-guard';
@@ -192,7 +193,7 @@ function contactsOnly(ctx: Ctx): Reply {
 }
 
 async function ask(ctx: Ctx, rawText: string): Promise<Reply> {
-  const { pack, identity, trace, req } = ctx;
+  const { pack, identity, trace, req, deps } = ctx;
   const t = thresholdsFor(pack.body.protectedSettings);
 
   // S4 safety first (L0); the ladder continues after it.
@@ -276,6 +277,13 @@ async function ask(ctx: Ctx, rawText: string): Promise<Reply> {
       choices: s.hits.map((h) => ({ id: h.ref, label: choiceLabel(ctx, h.ref, h.kind) })),
     });
   }
+  // Still S7 (L2, approved content): the published schedule answers "when / where is X" that no answer
+  // or article covers. Recorded instead of the search's own code, so an answered question is no failure.
+  const sched = searchSchedule(text, pack, deps.now());
+  if (sched.kind === 'hit') {
+    trace.rec('S7', 'SCHEDULE');
+    return withExtras(scheduleReply(ctx, sched.text));
+  }
   trace.rec('S7', s.code);
 
   // S9 AI (L4): switched off.
@@ -303,6 +311,14 @@ async function notFound(ctx: Ctx, topic: string): Promise<Reply> {
     suggestions: suggestionsFor(pack, identity.audience),
     handover: { available, suggested: available && req.misses + 1 >= LIMITS.missesBeforeHandover },
   };
+}
+
+/** A schedule answer: published sessions only, "as of" the pack it came from (G-OUT-03). */
+function scheduleReply(ctx: Ctx, text: string): Reply {
+  return finishOutput(ctx, {
+    ...baseReply(ctx.req, ctx.pack, 'answer', 'L2', text),
+    source: { ref: 'schedule', kind: 'content', updatedAt: ctx.pack.builtAt, asOf: ctx.pack.builtAt },
+  });
 }
 
 function contentReply(ctx: Ctx, ref: string): Reply {
