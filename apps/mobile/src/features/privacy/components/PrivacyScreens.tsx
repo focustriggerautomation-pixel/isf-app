@@ -13,6 +13,7 @@ import {
   SectionHeader,
   confirmAction,
 } from '@/components/ui';
+import { appEnv } from '@/lib/env';
 import { toUserMessage } from '@/lib/errors';
 import { newOperationId } from '@/lib/ids';
 import { useCachedLiveQuery, useOptionalWriteQueue } from '@/lib/offline';
@@ -39,6 +40,13 @@ const when = (iso: string) =>
     year: 'numeric',
   }).format(new Date(iso));
 
+/** Where privacy and deletion requests go (owner decision, 24 Nov 2026). */
+export const PRIVACY_CONTACT_EMAIL = 'focustriggerautomation@gmail.com';
+
+const openPolicyOnline = () => {
+  if (appEnv.privacyPolicyUrl) Linking.openURL(appEnv.privacyPolicyUrl).catch(() => {});
+};
+
 /** Privacy and your data (R-10, HDP-18): notice, WhatsApp updates consent, data requests. */
 export function PrivacyScreen() {
   const session = useSession();
@@ -50,6 +58,7 @@ export function PrivacyScreen() {
   const requests = useCachedLiveQuery({ subscribe: subscribeMine, deps: [session.uid] });
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null);
+  const [showPolicy, setShowPolicy] = useState(false);
 
   const act = async (work: () => Promise<unknown>, done: string) => {
     setBusy(true);
@@ -99,11 +108,15 @@ export function PrivacyScreen() {
           advertisers.
         </AppText>
         <Button
-          label="View full policy online"
+          label={showPolicy ? 'Hide the full privacy policy' : 'Read the full privacy policy'}
           variant="ghost"
-          onPress={() => Linking.openURL('https://www.startupjathara.com/privacy.html').catch(() => {})}
+          onPress={() => setShowPolicy((v) => !v)}
         />
+        {appEnv.privacyPolicyUrl ? (
+          <Button label="View full policy online" variant="ghost" onPress={openPolicyOnline} />
+        ) : null}
       </Card>
+      {showPolicy ? <PrivacyPolicyBody /> : null}
 
       <SectionHeader title="WhatsApp updates" />
       <Card>
@@ -241,7 +254,6 @@ export function DataRequestsScreen() {
 
 /** Standalone unauthenticated Privacy Policy screen accessible without signing in. */
 export function PublicPrivacyScreen() {
-  const { spacing } = useTheme();
   return (
     <Screen
       title="Privacy Policy"
@@ -249,11 +261,21 @@ export function PublicPrivacyScreen() {
       showBack
       testID="public-privacy-screen"
     >
+      <PrivacyPolicyBody />
+    </Screen>
+  );
+}
+
+/** The privacy policy itself, shown signed out (PublicPrivacyScreen) and signed in (PrivacyScreen). */
+function PrivacyPolicyBody() {
+  const { spacing } = useTheme();
+  return (
+    <>
       <Card>
         <AppText variant="heading">Overview & Scope</AppText>
         <AppText tone="muted">
-          India Skills Focus (ISF) is committed to protecting your personal data in accordance with the Digital Personal
-          Data Protection (DPDP) Act 2023 and Google Play User Data policies.
+          International Startup Foundation (ISF) is committed to protecting your personal data in accordance with the
+          Digital Personal Data Protection (DPDP) Act 2023 and Google Play User Data policies.
         </AppText>
       </Card>
 
@@ -290,14 +312,20 @@ export function PublicPrivacyScreen() {
       <Card>
         <AppText tone="muted">
           You can request access, correction, or permanent deletion of your account and personal data at any time
-          through the app or by emailing privacy@startupjathara.com.
+          through the app or by emailing{' '}
+          <AppText
+            tone="primary"
+            accessibilityRole="link"
+            onPress={() => Linking.openURL(`mailto:${PRIVACY_CONTACT_EMAIL}`).catch(() => {})}
+          >
+            {PRIVACY_CONTACT_EMAIL}
+          </AppText>
+          .
         </AppText>
-        <Button
-          label="Read complete online policy"
-          variant="secondary"
-          onPress={() => Linking.openURL('https://www.startupjathara.com/privacy.html').catch(() => {})}
-        />
+        {appEnv.privacyPolicyUrl ? (
+          <Button label="Read complete online policy" variant="secondary" onPress={openPolicyOnline} />
+        ) : null}
       </Card>
-    </Screen>
+    </>
   );
 }
