@@ -90,10 +90,7 @@ export async function seedContent(): Promise<void> {
     );
 
     const faqs = [
-      [
-        'When is ISF Startup Jathara 2026?',
-        'The event runs 17–20 December 2026 at GIET University, Gunupur.',
-      ],
+      ['When is ISF Startup Jathara 2026?', 'The event runs 17–20 December 2026 at GIET University, Gunupur.'],
       [
         'Where is it held?',
         'At GIET University, Gunupur, Odisha. Exact venues for each session will be published here once confirmed.',
