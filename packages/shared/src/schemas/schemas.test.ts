@@ -6,10 +6,15 @@ import { checkInInput, importRecordInput, linkRegistrationInput } from './regist
 describe('schemas', () => {
   it('rejects capabilities that do not belong to the role', () => {
     expect(
-      setUserRoleInput.safeParse({ uid: 'u1', role: 'desk', caps: ['assignVisitors'], reason: 'desk lead' }).success,
+      setUserRoleInput.safeParse({ uid: 'u1', role: 'desk', caps: ['approveHelpdeskContent'], reason: 'desk lead' })
+        .success,
     ).toBe(true);
     expect(
-      setUserRoleInput.safeParse({ uid: 'u1', role: 'volunteer', caps: ['assignVisitors'], reason: 'nope' }).success,
+      setUserRoleInput.safeParse({ uid: 'u1', role: 'volunteer', caps: ['approveTasks'], reason: 'nope' }).success,
+    ).toBe(false);
+    // Every desk account assigns volunteers now, so the old grant is no longer given to anyone.
+    expect(
+      setUserRoleInput.safeParse({ uid: 'u1', role: 'desk', caps: ['assignVisitors'], reason: 'old grant' }).success,
     ).toBe(false);
   });
 

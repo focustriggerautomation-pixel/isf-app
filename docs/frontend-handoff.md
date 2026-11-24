@@ -82,7 +82,7 @@ shareContactWithVisitors }`. Built from the auth user plus `select * from profil
 ## 5. Roles, navigation and screens
 
 Nine roles (`ROLES`), seven route groups. Staff = `volunteer, faculty, desk, lead, super_admin`.
-Capabilities: `assignVisitors` (desk), `approveTasks` (lead), `approveHelpdeskContent`
+Capabilities: `approveTasks` (lead), `approveHelpdeskContent`
 (faculty, desk, lead).
 
 Entry: signed out → `/login`. Signed in → `/onboarding` once per device (6-step walkthrough with
@@ -278,7 +278,7 @@ Input schemas live in `packages/shared/src/schemas/*.ts`, and most response type
 | registrations | `importRegistrationsCsv` → `ImportResponse` | admin (≤ 500 rows, ≤ 2 MB) |
 | checkin | `checkIn` (`token` xor `registrationId`) → `{outcome: checked_in \| already_checked_in, checkedInAt, checkedInByName, registration: DeskRegistrationView}` | desk, admin |
 | checkin | `reverseCheckIn` → `{ok}`; `searchRegistrations` (≥ 2 chars) → `{results: DeskRegistrationView[]}` | admin; desk + admin |
-| assignments | `assignVolunteer` / `reassignVolunteer` → `{assignmentId, previousAssignmentId}`; `endAssignment` → `{ok}` | admin; desk + `assignVisitors` |
+| assignments | `assignVolunteer` / `reassignVolunteer` → `{assignmentId, previousAssignmentId}`; `endAssignment` → `{ok}` | admin; desk |
 | assistance | `createAssistanceRequest` *(queueable)* → `{requestId, status}`; `updateAssistanceRequest` (`acknowledge` / `start` / `escalate` / `resolve` / `cancel` / `comment`) | per state machine; max 5 per 10 min and 10 open per person |
 | tasks | `createTask` / `updateTask` / `assignTask` → `{taskId, status, version}` | admin, lead (own team) |
 | tasks | `transitionTask` *(queueable for assignee actions)*; `approveTask` (`approve` / `request_changes`); `addTaskNote` *(queueable)* | per state machine |

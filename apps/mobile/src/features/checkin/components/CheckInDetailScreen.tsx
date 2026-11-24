@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
-import { REGISTRATION_CATEGORY_LABELS } from '@isf/shared';
+import { canAssignVisitors, REGISTRATION_CATEGORY_LABELS } from '@isf/shared';
 import {
   AppText,
   Banner,
@@ -62,7 +62,7 @@ export function CheckInDetailScreen() {
                 disabled={!online || r.status !== 'approved'}
                 testID="checkin-submit"
               />
-              {r.status === 'approved' && session.caps.includes('assignVisitors') ? (
+              {r.status === 'approved' && canAssignVisitors(session) ? (
                 <Button
                   label={r.activeVolunteerId ? 'Change volunteer' : 'Assign volunteer'}
                   variant="secondary"

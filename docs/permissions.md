@@ -59,7 +59,7 @@ condition; "rules" means row-level security (and column privileges).
 | Registration contact details | own | — | — | R | — | R | rules (`registration_contacts`) |
 | QR pass token | own | — | — | — | — | — | rules (`registration_passes` owner only) |
 | Check-in records | own status | — | assigned scope | R/C | assigned scope | R/C/U | rules (R); fn `checkIn` (C), `reverseCheckIn` (U, admin) |
-| Visitor–volunteer assignment | own | assigned visitors | supervised scope | C/U with `assignVisitors` | assigned scope | R/C/U | rules (R); fn `assignVolunteer`/`reassignVolunteer`/`endAssignment` |
+| Visitor–volunteer assignment | own | assigned visitors | supervised scope | C/U (every desk account, owner decision 24 Nov 2026) | assigned scope | R/C/U | rules (R); fn `assignVolunteer`/`reassignVolunteer`/`endAssignment` |
 | Task definitions | — | assigned tasks | supervised scope | — | team scope (C/U) | R/C/U | rules (R); fn `createTask`/`updateTask`/`assignTask` |
 | Task progress | — | assigned tasks | supervised scope | — | team scope | R/C/U | fn `transitionTask`, `addTaskNote` |
 | Task approval | — | submit for review | tasks they coordinate or supervise | — | with `approveTasks` | R/A/U | fn `approveTask` (`approve`, `request_changes`) |

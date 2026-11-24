@@ -50,7 +50,9 @@ export const CAPABILITY_LABELS: Record<Capability, string> = {
 
 /** Which role may hold which capability. */
 export const CAPABILITY_ROLES: Record<Capability, readonly Role[]> = {
-  assignVisitors: ['desk'],
+  // No longer granted per person: every desk account assigns volunteers (owner decision, 24 Nov 2026).
+  // Kept so profiles that still hold it stay valid.
+  assignVisitors: [],
   approveTasks: ['lead'],
   // Content approver (R-08); who holds it is for the organisers to name (HQ-09).
   approveHelpdeskContent: ['faculty', 'desk', 'lead'],

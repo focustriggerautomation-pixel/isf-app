@@ -36,7 +36,7 @@ the very next request — there is no token claim that could go stale.
 
 | Capability | Who can hold it | Grants (§4 "if authorised") |
 | --- | --- | --- |
-| `assignVisitors` | `desk` | Create/update visitor–volunteer assignments. |
+| `assignVisitors` | none | No longer granted: every `desk` account creates and updates visitor–volunteer assignments (owner decision, 24 Nov 2026). Kept so stored profiles stay valid. |
 | `approveTasks` | `lead` | Approve/reject submitted tasks of the lead's teams. |
 
 A sign-up trigger on `auth.users` creates every new account as an active
@@ -294,7 +294,7 @@ retried accept an `operationId` (idempotency). The handlers live in
 | checkin | `checkIn` | desk, super_admin |
 | checkin | `reverseCheckIn` | super_admin |
 | checkin | `searchRegistrations` | desk, super_admin (minimised results) |
-| assignments | `assignVolunteer` | super_admin, desk + `assignVisitors` (no active assignment yet) |
+| assignments | `assignVolunteer` | super_admin, desk (no active assignment yet) |
 | assignments | `reassignVolunteer` | same (ends the active assignment, creates a new one, one transaction) |
 | assignments | `endAssignment` | same |
 | assignments | `createAssistanceRequest` / `updateAssistanceRequest` | per routing above |
@@ -364,7 +364,8 @@ reassignment, publishing and exports are never queued.
    has exactly one role (`profiles.role`); team leads and desk staff can still
    be assigned tasks. Changing role is a `setUserRole` call.
 3. **"If authorised" in §4** is modelled as capabilities (`profiles.caps`):
-   `assignVisitors` (desk) and `approveTasks` (lead). Both default to off.
+   `approveTasks` (lead), off by default. Assigning volunteers to visitors is part of the desk role
+   (owner decision, 24 Nov 2026); the old `assignVisitors` capability is no longer granted.
 4. **Registration lifecycle** uses the proposed set (Draft, Submitted, Under
    Review, Approved, Rejected, Waitlisted, Cancelled). The historical
    "Registered" status from the website maps to `submitted` on import.

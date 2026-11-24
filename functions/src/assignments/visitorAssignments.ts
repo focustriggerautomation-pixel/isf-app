@@ -19,7 +19,7 @@ const HOST_ROLES: readonly Role[] = ['volunteer', 'lead'];
 
 function requireAssigner(actor: Actor) {
   if (!canAssignVisitors(actor)) {
-    throw permissionDenied('Only Super Admin or authorised desk staff can assign volunteers to visitors.');
+    throw permissionDenied('Only Super Admin or registration desk staff can assign volunteers to visitors.');
   }
 }
 

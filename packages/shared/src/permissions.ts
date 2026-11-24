@@ -123,7 +123,8 @@ export const PERMISSION_MATRIX: Record<Resource, Record<Role, readonly Grant[]>>
     speaker: none,
     volunteer: [g(['R'], 'assigned')],
     faculty: [g(['R'], 'supervised')],
-    desk: [g(['R'], 'all'), g(['C', 'U'], 'all', 'assignVisitors')],
+    // Every registration desk account assigns volunteers (owner decision, 24 Nov 2026).
+    desk: [g(['R', 'C', 'U'], 'all')],
     lead: [g(['R'], 'team')],
     super_admin: [g(['R', 'C', 'U'], 'all')],
     jury: none,

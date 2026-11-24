@@ -32,11 +32,11 @@ describe('setUserRole (§10.2, §17.1 "Super Admin assigns roles through the aut
     const res = await call(setUserRole, admin, {
       uid: visitor.uid,
       role: 'desk',
-      caps: ['assignVisitors'],
+      caps: ['approveHelpdeskContent'],
       reason: 'Registration desk shift',
     });
     expect(res).toEqual({ uid: visitor.uid, role: 'desk' });
-    expect(await profile(visitor.uid)).toMatchObject({ role: 'desk', caps: ['assignVisitors'] });
+    expect(await profile(visitor.uid)).toMatchObject({ role: 'desk', caps: ['approveHelpdeskContent'] });
     expect(await row('staff_directory', { userId: visitor.uid })).toMatchObject({ role: 'desk', listed: true });
 
     const [entry] = await auditEntries('user.role_change', visitor.uid);

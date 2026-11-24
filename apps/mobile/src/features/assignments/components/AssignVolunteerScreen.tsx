@@ -10,7 +10,7 @@ import { assignmentsRepository } from '../repository';
 
 const teamName = (id: string) => TEAMS.find((t) => t.id === id)?.name ?? id;
 
-/** Assign or reassign a visitor's volunteer (desk with permission, Super Admin). Online only. */
+/** Assign or reassign a visitor's volunteer (registration desk, Super Admin). Online only. */
 export function AssignVolunteerScreen() {
   const { registrationId } = useLocalSearchParams<{ registrationId?: string }>();
   const router = useRouter();

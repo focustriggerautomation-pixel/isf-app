@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ROLES } from './constants';
+import { CAPABILITY_ROLES, ROLES } from './constants';
 import {
   type Actor,
   can,
@@ -45,11 +45,13 @@ describe('permission matrix', () => {
     expect(can(actor('visitor'), 'ownRegistration', 'R')).toBe(true);
   });
 
-  it('lets desk assign visitors only with the capability', () => {
-    expect(canAssignVisitors(actor('desk'))).toBe(false);
-    expect(canAssignVisitors(actor('desk', { caps: ['assignVisitors'] }))).toBe(true);
+  it('lets every registration desk account assign volunteers (owner decision, 24 Nov 2026)', () => {
+    expect(canAssignVisitors(actor('desk'))).toBe(true);
     expect(canAssignVisitors(actor('super_admin'))).toBe(true);
     expect(canAssignVisitors(actor('volunteer', { caps: ['assignVisitors'] }))).toBe(false);
+    expect(canAssignVisitors(actor('lead'))).toBe(false);
+    // The old per-person grant is no longer offered: it would be a toggle that changes nothing.
+    expect(CAPABILITY_ROLES.assignVisitors).toEqual([]);
   });
 
   it('restricts leads to their own teams', () => {

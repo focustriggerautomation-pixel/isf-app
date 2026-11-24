@@ -14,7 +14,7 @@ const demo = (role: Role, name: string): AuthSession => ({
   emailVerified: true,
   displayName: name,
   role,
-  caps: role === 'desk' ? ['assignVisitors'] : role === 'lead' ? ['approveTasks'] : [],
+  caps: role === 'lead' ? ['approveTasks'] : [],
   phone: null,
   scope: EMPTY_SCOPE,
   preferences: { notifications: true, shareContactWithVisitors: false },
