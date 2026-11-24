@@ -63,7 +63,7 @@ condition; "rules" means row-level security (and column privileges).
 | Task definitions | — | assigned tasks | supervised scope | — | team scope (C/U) | R/C/U | rules (R); fn `createTask`/`updateTask`/`assignTask` |
 | Task progress | — | assigned tasks | supervised scope | — | team scope | R/C/U | fn `transitionTask`, `addTaskNote` |
 | Task approval | — | submit for review | tasks they coordinate or supervise | — | with `approveTasks` | R/A/U | fn `approveTask` (`approve`, `request_changes`) |
-| Team membership | — | own team | supervised teams | — | assigned teams | R/C/U | rules (R); fn `setTeamMembership` |
+| Team membership | — | own team | supervised teams | — | assigned teams | R/C/U | rules (R); fn `setTeamMembership`, `importTeamsCsv` (Super Admin) |
 | Faculty assignments | — | task contact (on the task) | own | — | assigned scope | R/C/U | rules (R); fn `reassignCoordinator` |
 | Shifts and attendance | — (own schedule = published sessions) | own | supervised scope | own duty shifts | team scope | R/C/U | rules (R); fn `upsertShift`, `recordAttendance` |
 | Schedule publication | R | R | R | R | R | R/C/U | fn `publishSession`/`withdrawSession` |

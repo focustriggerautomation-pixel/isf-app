@@ -1,5 +1,3 @@
-import * as DocumentPicker from 'expo-document-picker';
-import { File } from 'expo-file-system';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import {
@@ -14,16 +12,7 @@ import { toUserMessage } from '@/lib/errors';
 import { useTheme } from '@/theme';
 import { contentRepository as repo } from '../contentRepository';
 import { saveCsv } from '../exportFile';
-
-async function pickCsv(): Promise<string | null> {
-  const picked = await DocumentPicker.getDocumentAsync({
-    type: ['text/csv', 'text/comma-separated-values', 'application/vnd.ms-excel', 'text/plain'],
-    copyToCacheDirectory: true,
-  });
-  const asset = picked.assets?.[0];
-  if (picked.canceled || !asset) return null;
-  return asset.file ? asset.file.text() : new File(asset.uri).text();
-}
+import { pickCsv } from '../pickCsv';
 
 function ImportResult({ result }: { result: HelpdeskImportResult }) {
   const t = result.totals;

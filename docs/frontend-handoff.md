@@ -282,7 +282,7 @@ Input schemas live in `packages/shared/src/schemas/*.ts`, and most response type
 | assistance | `createAssistanceRequest` *(queueable)* → `{requestId, status}`; `updateAssistanceRequest` (`acknowledge` / `start` / `escalate` / `resolve` / `cancel` / `comment`) | per state machine; max 5 per 10 min and 10 open per person |
 | tasks | `createTask` / `updateTask` / `assignTask` → `{taskId, status, version}` | admin, lead (own team) |
 | tasks | `transitionTask` *(queueable for assignee actions)*; `approveTask` (`approve` / `request_changes`); `addTaskNote` *(queueable)* | per state machine |
-| tasks | `reassignCoordinator` → `{ok, tasksMoved}`; `updateTeam`; `setTeamMembership` → `{ok, changed}` | admin |
+| tasks | `reassignCoordinator` → `{ok, tasksMoved}`; `updateTeam`; `setTeamMembership` → `{ok, changed}`; `importTeamsCsv` → `{teamsCreated, totals, rows}` | admin |
 | tasks | `upsertShift` → `{shiftId}`; `recordAttendance` *(queueable for self)* | admin, lead; self / supervisor |
 | content | `publishSession`, `withdrawSession`, `publishAnnouncement`, `withdrawAnnouncement` → `{id, version}` | admin |
 | content | `saveVenue`, `saveFaq`, `updateEventInfo`, `saveSpeaker`, `withdrawSpeaker`, `setSessionSpeakers` | admin (FAQs also for content approvers) |

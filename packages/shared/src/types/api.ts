@@ -45,6 +45,22 @@ export interface ImportResponse {
   results: ImportRowResult[];
 }
 
+export interface TeamImportRow {
+  /** 1-based data row (the header is not counted). */
+  row: number;
+  team: string | null;
+  email: string | null;
+  /** added: the team was created or the person placed; unchanged: already so; rejected: see message. */
+  outcome: 'added' | 'unchanged' | 'rejected';
+  message: string | null;
+}
+
+export interface TeamImportResult {
+  teamsCreated: number;
+  totals: { received: number; added: number; unchanged: number; rejected: number };
+  rows: TeamImportRow[];
+}
+
 /** Minimised registration view returned to the desk (§3.4, §13.3). */
 export interface DeskRegistrationView {
   registrationId: string;

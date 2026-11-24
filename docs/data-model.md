@@ -304,6 +304,7 @@ retried accept an `operationId` (idempotency). The handlers live in
 | tasks | `addTaskNote` | anyone who can read the task |
 | tasks | `reassignCoordinator` | super_admin |
 | tasks | `updateTeam`, `setTeamMembership` | super_admin |
+| tasks | `importTeamsCsv` (creates the eight teams and places members, leads and coordinators from a CSV) | super_admin |
 | tasks | `upsertShift` | super_admin, lead (own team) |
 | tasks | `recordAttendance` | self (own shift), lead/faculty/super_admin (team) |
 | content | `publishSession` / `withdrawSession` | super_admin |
