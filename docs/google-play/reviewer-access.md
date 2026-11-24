@@ -1,7 +1,7 @@
 # Google Play Store Reviewer Access & Authentication Guide
 
 **Application Name:** ISF Jathara (`org.isf.jathara`)  
-**Publisher:** India Skills Focus (focus-trigger-automation)  
+**Publisher:** International Startup Foundation (ISF); Play developer account: focus-trigger-automation  
 **Standard:** Google Play Developer Policy — App Access & Credentials Declaration (Effective 2024–2026)  
 **Verification Date:** November 17, 2026  
 **Status:** FULLY COMPLIANT (Isolated Test Accounts & Automated Tests Implemented)  

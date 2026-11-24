@@ -45,7 +45,7 @@ Each requirement is categorized by its verification status:
 
 ### 1. Developer Account Verification `[ORG/LEGAL]`
 - **Requirement:** Google Play requires verified identity for all developer accounts.
-- **Implementation Status:** The organizing entity (**India Skills Focus - ISF**) must provide official organizational documentation (Certificate of Incorporation / Registration) and D-U-N-S Number matching the registered legal name.
+- **Implementation Status:** The organizing entity (**International Startup Foundation - ISF**) must provide official organizational documentation (Certificate of Incorporation / Registration) and D-U-N-S Number matching the registered legal name.
 - **Action Required:** Complete identity verification in Google Play Console under *Developer Account → Account details*.
 
 ### 2. Organization vs. Personal Account Classification `[ORG/LEGAL]`
@@ -76,7 +76,7 @@ Each requirement is categorized by its verification status:
 - **Requirement:** Comprehensive Privacy Policy accessible without authentication from both the Play Store listing and within the app.
 - **Code Verification:**
   - In-app route: `apps/mobile/app/(auth)/privacy.tsx` accessible directly from the login screen and user profile.
-  - Public web page: `_site/privacy.html` / `https://isf.org.in/privacy`.
+  - Public web page: `_site/privacy.html` / `https://<static-site-host>/privacy` (isf.org.in is another organisation; host the `_site` build first).
   - Authoritative text draft: `docs/google-play/privacy-policy-draft.md`.
 - **Verdict:** **COMPLIANT**.
 
@@ -100,8 +100,8 @@ Each requirement is categorized by its verification status:
 ### 9. External Account Deletion Request URL `[CODE]` `[ORG/LEGAL]`
 - **Requirement:** Users must be able to request account deletion from a public website without reinstalling the app.
 - **Code Verification:**
-  - Public web page: `_site/delete-account.html` / `https://isf.org.in/delete-account`.
-  - Fallback email: `privacy@startupjathara.com` / `support@isf.org.in`.
+  - Public web page: `_site/delete-account.html` / `https://<static-site-host>/delete-account`.
+  - Fallback email: `focustriggerautomation@gmail.com`.
   - Architectural specification: `docs/google-play/account-deletion.md`.
 - **Verdict:** **COMPLIANT**.
 
@@ -170,8 +170,8 @@ Each requirement is categorized by its verification status:
 ### 17. Developer Contact Information `[CONSOLE]`
 - **Requirement:** Publicly visible support contact details on the store listing.
 - **Contact Details:**
-  - Support Email: `support@isf.org.in` (or `privacy@startupjathara.com`)
-  - Website: `https://isf.org.in`
+  - Support Email: `focustriggerautomation@gmail.com`
+  - Website: `https://www.startupjathara.com`
   - Physical Address: GIET University Campus, Gunupur, Rayagada, Odisha 765022, India
 - **Action Required:** Enter contact details under *Store settings → Store listing contact details*.
 
@@ -268,8 +268,8 @@ Follow this checklist to complete the Google Play Console submission:
 
 ### Phase A: Google Play Console Account & Listing Setup
 - [ ] **Step 1:** Confirm Developer Account is registered as an **Organization account** with verified D-U-N-S number.
-- [ ] **Step 2:** Under *Store settings → Store listing contact details*, set Support Email (`support@isf.org.in`), Phone, and Website (`https://isf.org.in`).
-- [ ] **Step 3:** Under *App content → Privacy policy*, enter the public URL: `https://isf.org.in/privacy`.
+- [ ] **Step 2:** Under *Store settings → Store listing contact details*, set Support Email (`focustriggerautomation@gmail.com`), Phone, and Website (`https://www.startupjathara.com`).
+- [ ] **Step 3:** Under *App content → Privacy policy*, enter the public URL: `https://<static-site-host>/privacy` (isf.org.in is another organisation; host the `_site` build first).
 - [ ] **Step 4:** Under *App content → Ads*, select **"No, my app does not contain ads"**.
 - [ ] **Step 5:** Under *App content → App access*, select **"All or some functionality is restricted"** and add credentials matching [docs/google-play/reviewer-access.md](file:///c:/Users/aksha/OneDrive/Desktop/ISF%20-%20App/ISFApp-main/docs/google-play/reviewer-access.md).
 - [ ] **Step 6:** Under *App content → Content ratings*, start the IARC questionnaire (Utility / Event companion) and submit for rating.

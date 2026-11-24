@@ -295,7 +295,7 @@ Before uploading the production `.aab` to Google Play Console:
 | **3** | Execute bundle scan script | `npm run test` and `node scripts/check-release-bundle.mjs` must pass. | CI Pipeline |
 | **4** | Google Play App Signing Keystore | Ensure EAS production credentials match the Google Play App Signing upload key. | Security Lead |
 | **5** | Data Safety Declaration | Complete questionnaire matching `docs/google-play/data-safety-declaration.md`. | Compliance Lead |
-| **6** | Privacy Policy URL | Provide public URL (`https://isf.org.in/privacy`) matching `docs/google-play/privacy-policy-draft.md`. | Product Lead |
+| **6** | Privacy Policy URL | Provide public URL (`https://<static-site-host>/privacy` (isf.org.in is another organisation; host the `_site` build first)) matching `docs/google-play/privacy-policy-draft.md`. | Product Lead |
 | **7** | App Access Reviewer Credentials | Provide the 5 synthetic test credentials documented in `docs/google-play/reviewer-access.md`. | QA Lead |
 | **8** | Internal Testing Track Rollout | First upload `.aab` to Google Play **Internal Testing** track for smoke verification before production promotion. | Release Engineer |
 

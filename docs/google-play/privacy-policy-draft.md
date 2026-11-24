@@ -3,14 +3,14 @@
 **Effective Date:** 17 November 2026  
 **Version:** 1.0.0  
 **Application:** ISF Jathara Mobile (`org.isf.jathara`) and Event Operations Platform  
-**Operator / Data Controller:** India Skills Focus (ISF) / Startup Jathara 2026 Organizing Committee  
-**Contact:** `privacy@startupjathara.com` (Official Grievance & Privacy Desk)  
+**Operator / Data Controller:** International Startup Foundation (ISF) / Startup Jathara 2026 Organizing Committee  
+**Contact:** `focustriggerautomation@gmail.com` (Official Grievance & Privacy Desk)  
 
 ---
 
 ## 1. Introduction & Scope
 
-India Skills Focus ("ISF", "we", "us", or "our") operates the **ISF Startup Jathara 2026** mobile application and associated web services. This Privacy Policy describes how we collect, use, store, process, and protect your personal information when you use our mobile application, attend the ISF Startup Jathara 2026 event, interact with our AI Help Desk, or communicate with event staff.
+International Startup Foundation ("ISF", "we", "us", or "our") operates the **ISF Startup Jathara 2026** mobile application and associated web services. This Privacy Policy describes how we collect, use, store, process, and protect your personal information when you use our mobile application, attend the ISF Startup Jathara 2026 event, interact with our AI Help Desk, or communicate with event staff.
 
 We are committed to protecting your privacy in compliance with:
 - The **Digital Personal Data Protection (DPDP) Act, 2023** (India)
@@ -116,7 +116,7 @@ You can initiate account and data deletion directly within the mobile applicatio
 ### 7.2. External Web Deletion Pathway (No App Reinstallation Required)
 If you have uninstalled the app or cannot access your account, you can request account and data deletion via our public web page:
 - **Web Deletion Portal:** `https://<org>.github.io/ISFApp-main/delete-account.html`
-- **Email Request:** Send an email from your registered email address to `privacy@startupjathara.com` with the subject line *"Account Deletion Request"*. Your request will be fulfilled within **30 days**.
+- **Email Request:** Send an email from your registered email address to `focustriggerautomation@gmail.com` with the subject line *"Account Deletion Request"*. Your request will be fulfilled within **30 days**.
 
 ---
 
@@ -137,9 +137,9 @@ We may update this Privacy Policy periodically to reflect operational, legal, or
 If you have any questions, concerns, complaints, or wish to exercise your data rights, please contact our Data Protection and Grievance Desk:
 
 - **Grievance Officer:** Privacy & Data Governance Desk  
-- **Entity:** India Skills Focus (ISF) / Startup Jathara 2026 Organizing Committee  
-- **Email:** `privacy@startupjathara.com`  
-- **Physical Address:** India Skills Focus Event Headquarters, Hyderabad, Telangana, India  
+- **Entity:** International Startup Foundation (ISF) / Startup Jathara 2026 Organizing Committee  
+- **Email:** `focustriggerautomation@gmail.com`  
+- **Physical Address:** to be confirmed by the organiser before publishing  
 - **Response Timeline:** We acknowledge all privacy inquiries within 48 hours and resolve deletion/access requests within 30 days.
 
 ---
@@ -147,5 +147,5 @@ If you have any questions, concerns, complaints, or wish to exercise your data r
 ## 11. Open Governance Notes for Project Leadership
 
 *Note: The following administrative items should be finalized by the event steering committee prior to commercial release:*
-1. Finalize the official monitored inbox for `privacy@startupjathara.com`.
+1. Privacy contact: `focustriggerautomation@gmail.com` (owner decision, 24 Nov 2026; startupjathara.com has no mail records).
 2. Confirm the formal retention duration for attendee registration records under governance ticket HQ-11 (recommended: 90 days post-event for compliance, with anonymized analytics retained thereafter).
