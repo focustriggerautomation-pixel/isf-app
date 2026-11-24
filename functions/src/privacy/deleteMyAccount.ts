@@ -5,6 +5,7 @@ import { callable } from '../core/callable';
 import { db, one } from '../core/db';
 import { failedPrecondition, notFound } from '../core/errors';
 import { readProfile } from '../core/profiles';
+import { storageAdmin } from '../core/storageAdmin';
 
 /**
  * Self-service account deletion (Google Play User Data & Account Deletion Policy).
@@ -32,7 +33,18 @@ export const deleteMyAccount = callable(
       }
     }
 
-    // 2. Perform database cleanup in a single atomic transaction.
+    // 2. Delete the caller's evidence photos (taskEvidence/<task>/<uid>/<file>) through the Storage
+    //    API, which removes the files too. SQL deletes on storage.objects are refused on Supabase.
+    const evidence = await db().query<{ name: string }>(
+      `select name from storage.objects where bucket_id = 'evidence' and (storage.foldername(name))[3] = $1::text`,
+      [uid],
+    );
+    await storageAdmin().remove(
+      'evidence',
+      evidence.map((o) => o.name),
+    );
+
+    // 3. Perform database cleanup in a single atomic transaction.
     await db().transaction(async (tx) => {
       const profile = await readProfile(tx, uid, true);
       if (!profile) throw notFound('User profile not found.');
@@ -100,23 +112,17 @@ export const deleteMyAccount = callable(
         [uid],
       );
 
-      // h) Clean up user storage evidence photos in private bucket
-      await tx.query(
-        `delete from storage.objects where bucket_id = 'evidence' and (storage.foldername(name))[3] = $1::text`,
-        [uid],
-      );
-
-      // i) In-app notifications, devices, consents, data requests
+      // h) In-app notifications, devices, consents, data requests
       await tx.query(`delete from public.inbox where user_id = $1::uuid`, [uid]);
       await tx.query(`delete from public.devices where user_id = $1::uuid`, [uid]);
       await tx.query(`delete from public.consents where user_id = $1::uuid`, [uid]);
       await tx.query(`delete from public.data_requests where user_id = $1::uuid`, [uid]);
 
-      // j) Delete profile row
+      // i) Delete profile row
       await tx.query(`delete from public.profiles where id = $1::uuid`, [uid]);
     });
 
-    // 3. Remove authentication credentials from Supabase Auth and revoke tokens
+    // 4. Remove authentication credentials from Supabase Auth and revoke tokens
     await authAdmin().deleteUser(uid);
 
     return { ok: true as const, uid, deletedAt: new Date().toISOString() };

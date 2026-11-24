@@ -10,9 +10,11 @@ import {
   setAuthAdmin,
   setDatabase,
   setHelpdeskPackConfig,
+  setStorageAdmin,
   setWhatsAppKey,
   supabaseAuthAdmin,
   supabasePackStore,
+  supabaseStorageAdmin,
 } from '../_shared/isf.js';
 
 // Injected by Supabase into every Edge Function; never shipped to the app.
@@ -24,6 +26,8 @@ const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE
 
 setDatabase(postgresDatabase(sql));
 setAuthAdmin(supabaseAuthAdmin(admin.auth.admin));
+// Account deletion removes evidence photos through the Storage API (SQL deletes are refused).
+setStorageAdmin(supabaseStorageAdmin(admin.storage));
 
 // AI Help Desk packs (HDP-06). Without HELPDESK_PACK_SECRET publishing still works; each build
 // is recorded as PACK_NOT_CONFIGURED in helpdesk.failures instead.

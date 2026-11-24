@@ -18,7 +18,7 @@ beforeEach(async () => {
   await testPg().exec(`
     truncate helpdesk.failures, helpdesk.rate_buckets, helpdesk.conversations, helpdesk.wa_inbound,
       helpdesk.scan_runs, helpdesk.stage_counters restart identity;
-    delete from storage.objects;
+    truncate storage.objects;
   `);
 });
 
