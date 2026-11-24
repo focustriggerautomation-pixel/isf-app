@@ -11,6 +11,9 @@ schemas = ["public", "helpdesk_api", "helpdesk"]
 site_url = "isfjathara://"
 # Visitors sign themselves up; staff accounts are invited by Super Admin.
 enable_signup = true
+# Same password rules as the live project; the app checks them too (PASSWORD_RULE_HINT).
+minimum_password_length = 8
+password_requirements = "lower_upper_letters_digits_symbols"
 
 [auth.email]
 enable_signup = true

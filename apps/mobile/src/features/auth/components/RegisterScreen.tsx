@@ -1,6 +1,6 @@
 import { Link } from 'expo-router';
 import { useState } from 'react';
-import { confirmEmailInput, registerAccountInput } from '@isf/shared';
+import { confirmEmailInput, PASSWORD_RULE_HINT, registerAccountInput } from '@isf/shared';
 import { AppText, Banner, Button, Screen, TextField } from '@/components/ui';
 import { toUserMessage } from '@/lib/errors';
 import { useZodForm } from '@/lib/forms';
@@ -115,7 +115,7 @@ export function RegisterScreen() {
         error={form.errors.password}
         secureTextEntry
         autoComplete="new-password"
-        hint="At least 8 characters"
+        hint={PASSWORD_RULE_HINT}
         required
       />
       <TextField

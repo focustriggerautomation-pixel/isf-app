@@ -7,7 +7,8 @@ const AUTH_MESSAGES: Record<string, string> = {
   'auth/invalid-credential': 'E-mail or password is incorrect.',
   'auth/invalid-email': 'Enter a valid e-mail address.',
   'auth/email-already-in-use': 'An account with this e-mail already exists. Try signing in.',
-  'auth/weak-password': 'Choose a stronger password (at least 8 characters).',
+  'auth/weak-password':
+    'Choose a stronger password: at least 8 characters, with an upper-case letter, a lower-case letter, a number and a symbol.',
   'auth/too-many-requests': 'Too many attempts. Wait a few minutes and try again.',
   'auth/user-disabled': 'This account has been suspended. Contact the event organisers.',
   'auth/network-request-failed': 'No connection. Check your internet and try again.',
