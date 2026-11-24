@@ -1,7 +1,7 @@
 # Google Play Console — Data Safety Declaration Worksheet
 
 **Application Name:** ISF Jathara (`org.isf.jathara`)  
-**Publisher:** India Skills Focus (focus-trigger-automation)  
+**Publisher:** International Startup Foundation (ISF); Play developer account: focus-trigger-automation  
 **Standard:** Google Play Data Safety Policy (Updated 2025/2026)  
 **Document Purpose:** Exact question-by-question mapping for completing the mandatory Data Safety form in Google Play Console.  
 **Verification Status:** Verified against `@isf/mobile` dependencies, network calls, and PostgreSQL database schema.  

@@ -1,6 +1,6 @@
 import { Link } from 'expo-router';
 import { useState } from 'react';
-import { forgotPasswordInput, resetPasswordInput } from '@isf/shared';
+import { forgotPasswordInput, PASSWORD_RULE_HINT, resetPasswordInput } from '@isf/shared';
 import { AppText, Banner, Button, Screen, TextField } from '@/components/ui';
 import { toUserMessage } from '@/lib/errors';
 import { useZodForm } from '@/lib/forms';
@@ -76,7 +76,7 @@ export function ForgotPasswordScreen() {
             error={reset.errors.password}
             secureTextEntry
             autoComplete="new-password"
-            hint="At least 8 characters"
+            hint={PASSWORD_RULE_HINT}
             required
           />
           <TextField

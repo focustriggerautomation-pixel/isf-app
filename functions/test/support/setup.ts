@@ -7,7 +7,9 @@ import type { PGlite } from '@electric-sql/pglite';
 import { afterAll, beforeAll, beforeEach } from 'vitest';
 import { setAuthAdmin } from '../../src/core/authAdmin';
 import { setDatabase } from '../../src/core/db';
+import { setStorageAdmin } from '../../src/core/storageAdmin';
 import { fakeAuthAdmin } from './fakeAuthAdmin';
+import { fakeStorageAdmin } from './fakeStorageAdmin';
 import { createTestDatabase, pgliteDatabase, resetData } from './testDb';
 
 let pg: PGlite | null = null;
@@ -22,6 +24,7 @@ beforeAll(async () => {
   pg = await createTestDatabase();
   setDatabase(pgliteDatabase(pg));
   setAuthAdmin(fakeAuthAdmin());
+  setStorageAdmin(fakeStorageAdmin());
 });
 
 beforeEach(async () => {

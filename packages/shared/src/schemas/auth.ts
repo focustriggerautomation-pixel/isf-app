@@ -2,6 +2,21 @@ import { z } from 'zod';
 import { ACCOUNT_STATUSES, CAPABILITIES, CAPABILITY_ROLES, ROLES, TEAM_IDS } from '../constants';
 import { docId, email, operationId, phone, reason, requiredText } from './common';
 
+/**
+ * A new password, checked against the same rules as the live Supabase project (Authentication →
+ * Password requirements: lower- and upper-case letters, digits and symbols), so a sign-up or reset
+ * is never refused by Auth after the form said it was fine.
+ */
+export const PASSWORD_RULE_HINT =
+  'At least 8 characters, with an upper-case letter, a lower-case letter, a number and a symbol';
+const newPassword = z
+  .string()
+  .max(128)
+  .refine(
+    (v) => v.length >= 8 && /[a-z]/.test(v) && /[A-Z]/.test(v) && /[0-9]/.test(v) && /[^A-Za-z0-9]/.test(v),
+    PASSWORD_RULE_HINT,
+  );
+
 export const loginInput = z.object({
   email,
   password: z.string().min(1, 'Enter your password'),
@@ -11,7 +26,7 @@ export const registerAccountInput = z
   .object({
     displayName: requiredText(2, 80, 'Name'),
     email,
-    password: z.string().min(8, 'Use at least 8 characters').max(128),
+    password: newPassword,
     confirmPassword: z.string(),
   })
   .refine((v) => v.password === v.confirmPassword, {
@@ -32,7 +47,7 @@ export const confirmEmailInput = z.object({ code: emailCode });
 export const resetPasswordInput = z
   .object({
     code: emailCode,
-    password: z.string().min(8, 'Use at least 8 characters').max(128),
+    password: newPassword,
     confirmPassword: z.string(),
   })
   .refine((v) => v.password === v.confirmPassword, {

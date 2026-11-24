@@ -274,7 +274,7 @@ The following items represent operational and legal policies requiring explicit 
    - Required action: Event leadership must sign off on the official data retention window (e.g., 30 days post-event or 180 days for tax/compliance records).
 2. **Designated Grievance & Data Protection Officer:**
    - Current status: Contact emails in code fall back to event helpdesk addresses.
-   - Required action: Designate a specific Data Protection / Grievance email address (e.g. `privacy@startupjathara.com`) for inclusion in the official Play Store listing and privacy notice.
+   - Required action: Designate a specific Data Protection / Grievance email address (e.g. `focustriggerautomation@gmail.com`) for inclusion in the official Play Store listing and privacy notice.
 3. **Meta WhatsApp Business Account DPA:**
    - Current status: Code implements encrypted storage and automated 24-hour takeover purging.
    - Required action: Formal acceptance of Meta Cloud API terms and Business Solution Agreement by the event entity.

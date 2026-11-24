@@ -1,8 +1,9 @@
-import { Alert } from 'react-native';
+import { Alert, Linking } from 'react-native';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react-native';
 import type { DataRequestModel } from '@isf/shared';
 import { DataRequestsScreen, PrivacyScreen, PublicPrivacyScreen } from './components/PrivacyScreens';
 import { privacyRepository } from './repository';
+import { appEnv } from '@/lib/env';
 
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn(), back: jest.fn(), canGoBack: () => true }) }));
 const mockSignOut = jest.fn();
@@ -86,9 +87,38 @@ describe('Data requests screen (Super Admin)', () => {
 });
 
 describe('Public Privacy screen (unauthenticated)', () => {
-  it('renders privacy disclosures without requiring a user session', async () => {
+  const env = appEnv as { privacyPolicyUrl: string | null };
+  afterEach(() => {
+    env.privacyPolicyUrl = null;
+  });
+
+  it('renders privacy disclosures and a contact that receives mail, without a user session', async () => {
     await render(<PublicPrivacyScreen />);
     expect(await screen.findByText('Overview & Scope')).toBeTruthy();
-    expect(await screen.findByText('Read complete online policy')).toBeTruthy();
+    expect(screen.getByText(/International Startup Foundation \(ISF\)/)).toBeTruthy();
+    expect(screen.getByText(/focustriggerautomation@gmail\.com/)).toBeTruthy();
+    expect(screen.queryByText(/India Skills Focus|privacy@startupjathara\.com/)).toBeNull();
+  });
+
+  it('links to the online policy only when its address is configured (no dead link)', async () => {
+    const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(undefined);
+    await render(<PublicPrivacyScreen />);
+    expect(screen.queryByText('Read complete online policy')).toBeNull();
+
+    env.privacyPolicyUrl = 'https://example.org/privacy';
+    await render(<PublicPrivacyScreen />);
+    await fireEvent.press(screen.getByText('Read complete online policy'));
+    expect(open).toHaveBeenCalledWith('https://example.org/privacy');
+  });
+});
+
+describe('Privacy screen: full policy', () => {
+  it('shows the full privacy policy in the app when asked', async () => {
+    jest.spyOn(privacyRepository, 'subscribeWhatsAppConsent').mockReturnValue(feed(false));
+    jest.spyOn(privacyRepository, 'subscribeRequests').mockReturnValue(feed<DataRequestModel[]>([]));
+    await render(<PrivacyScreen />);
+    expect(screen.queryByText('Overview & Scope')).toBeNull();
+    await fireEvent.press(await screen.findByText('Read the full privacy policy'));
+    expect(await screen.findByText('Overview & Scope')).toBeTruthy();
   });
 });

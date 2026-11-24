@@ -8,4 +8,6 @@ export const appEnv = {
   supabaseUrl: process.env.EXPO_PUBLIC_SUPABASE_URL ?? '',
   /** The public anon (publishable) key. It grants nothing beyond what RLS allows. */
   supabaseAnonKey: process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? '',
+  /** Public web copy of the privacy policy (the Play Console URL); without it only the in-app policy is shown. */
+  privacyPolicyUrl: process.env.EXPO_PUBLIC_PRIVACY_POLICY_URL || null,
 } as const;

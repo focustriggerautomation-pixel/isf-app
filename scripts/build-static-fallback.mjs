@@ -51,32 +51,37 @@ try {
   );
 }
 
+// No published fallback yet (the Help Desk pack has not been built): still build the legal pages
+// (privacy policy, account deletion) and the help page, but from facts only. Event name, host and
+// dates come from the current published event; no safety route, helpline, contact or answer is
+// made up, so the page and the printed card say "not published yet" instead (phase 8 notes).
 if (!fb) {
+  let ev = null;
+  try {
+    const res = await fetch(
+      `${url}/rest/v1/events?is_current=eq.true&select=id,name,host,schedule_from,end_date,website_url&limit=1`,
+      {
+        headers: { apikey: anon, authorization: `Bearer ${anon}`, accept: 'application/json' },
+        signal: AbortSignal.timeout(15_000),
+      },
+    );
+    if (res.ok) ev = (await res.json())?.[0] ?? null;
+  } catch (error) {
+    console.warn(`current event not read (${error instanceof Error ? error.message : String(error)})`);
+  }
+  console.warn('no published Help Desk fallback yet: building without safety route, contacts or answers');
   fb = {
-    eventId: 'startup-jathara-2026',
-    eventName: 'ISF Startup Jathara 2026',
-    host: 'GIET University Campus, Gunupur, Rayagada, Odisha 765022',
-    startDate: '2026-02-27T09:00:00+05:30',
-    endDate: '2026-03-01T18:00:00+05:30',
-    packVersion: '1.0.0',
-    safetyRoute: 'Emergency assembly area: Main Campus Ground, Gate 2',
-    emergencyGuidance: 'Medical helpline: +91 6857 249 999 · Event Control Desk: +91 9437 000 000',
-    contacts: [
-      { label: 'Event Help Desk', email: 'support@isf.org.in', hours: '8:00 AM – 8:00 PM IST' },
-      {
-        label: 'Privacy & Grievance Desk',
-        url: 'https://www.focustriggerautomation.com/contact',
-        email: 'privacy@startupjathara.com',
-        hours: 'Standard Business Hours',
-      },
-    ],
-    answers: [
-      {
-        question: 'Where can I find the event schedule?',
-        answer: 'The event schedule is available inside the ISF mobile app under the Schedule tab.',
-        asOf: '2026-11-18T10:00:00+05:30',
-      },
-    ],
+    eventId: ev?.id ?? 'startup-jathara-2026',
+    eventName: ev?.name ?? 'ISF Startup Jathara 2026',
+    host: ev?.host ?? '',
+    startDate: ev?.schedule_from ?? '',
+    endDate: ev?.end_date ?? '',
+    websiteUrl: ev?.website_url ?? null,
+    safetyRoute: null,
+    emergencyGuidance: null,
+    contacts: [],
+    answers: [],
+    packVersion: 0,
     builtAt: new Date().toISOString(),
   };
 }
@@ -106,7 +111,8 @@ const esc = (v) =>
   );
 const tel = (p) => String(p).replace(/[^\d+]/g, '');
 const day = (iso) => {
-  const d = iso ? new Date(iso) : new Date();
+  if (!iso) return '';
+  const d = new Date(iso);
   return isNaN(d.getTime())
     ? ''
     : new Intl.DateTimeFormat('en-IN', {
@@ -117,7 +123,8 @@ const day = (iso) => {
       }).format(d);
 };
 const stamp = (iso) => {
-  const d = iso ? new Date(iso) : new Date();
+  if (!iso) return '';
+  const d = new Date(iso);
   return isNaN(d.getTime())
     ? ''
     : new Intl.DateTimeFormat('en-IN', {
@@ -128,6 +135,11 @@ const stamp = (iso) => {
         minute: '2-digit',
       }).format(d);
 };
+
+/** "GIET University, Gunupur · 17 Dec 2026 – 20 Dec 2026", leaving out whatever is unknown. */
+const eventMeta = [fb.host, [day(fb.startDate), day(fb.endDate)].filter(Boolean).join(' – ')]
+  .filter(Boolean)
+  .join(' · ');
 
 const contacts = (fb.contacts ?? [])
   .map(
@@ -565,10 +577,8 @@ const renderFooter = () => `
     <a href="privacy.html">Privacy Policy</a>
     <a href="delete-account.html">Account & Data Deletion</a>
     <a href="https://www.focustriggerautomation.com/contact" target="_blank" rel="noopener">Contact Desk</a>
-    <a href="mailto:support@isf.org.in">Email Support</a>
   </div>
-  <p>&copy; 2026 India Skills Focus · GIET University Campus, Odisha. All rights reserved.</p>
-  <p style="margin-top: 6px; font-size: 0.75rem;">Google Play Store & DPDP Act 2023 Verified Compliance</p>
+  <p>&copy; 2026 International Startup Foundation (ISF) · GIET University Campus, Odisha. All rights reserved.</p>
 </footer>
 `;
 
@@ -587,7 +597,7 @@ ${renderHeader('home')}
   <section class="hero">
     <div class="hero-badge">✦ Official Event Operations Portal</div>
     <h1 class="hero-title">${esc(fb.eventName)}</h1>
-    <p class="hero-meta">${esc(fb.host)} · ${esc(day(fb.startDate))} – ${esc(day(fb.endDate))}</p>
+    <p class="hero-meta">${esc(eventMeta)}</p>
   </section>
 
   ${
@@ -706,7 +716,7 @@ ${[1, 2]
   .map(
     () => `<section class="card">
 <h1>${esc(fb.eventName)}</h1>
-<p class="muted">${esc(fb.host)} · ${esc(day(fb.startDate))} – ${esc(day(fb.endDate))}</p>
+<p class="muted">${esc(eventMeta)}</p>
 ${
   fb.safetyRoute || fb.emergencyGuidance
     ? `<div class="safety">${fb.safetyRoute ? `<p>${esc(fb.safetyRoute)}</p>` : ''}${
@@ -746,8 +756,8 @@ ${renderHeader('privacy')}
 
   <section class="card" style="border-left: 4px solid var(--primary);">
     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; font-size: 0.9rem;">
-      <div><strong>Data Controller:</strong> India Skills Focus (ISF) / Startup Jathara Organizing Committee</div>
-      <div><strong>Grievance &amp; Privacy Desk:</strong> <a href="https://www.focustriggerautomation.com/contact" target="_blank" rel="noopener">focustriggerautomation.com/contact</a> · <a href="mailto:privacy@startupjathara.com">privacy@startupjathara.com</a></div>
+      <div><strong>Data Controller:</strong> International Startup Foundation (ISF) / Startup Jathara Organizing Committee</div>
+      <div><strong>Grievance &amp; Privacy Desk:</strong> <a href="https://www.focustriggerautomation.com/contact" target="_blank" rel="noopener">focustriggerautomation.com/contact</a> · <a href="mailto:focustriggerautomation@gmail.com">focustriggerautomation@gmail.com</a></div>
       <div><strong>Jurisdiction:</strong> Digital Personal Data Protection Act 2023 (India)</div>
     </div>
   </section>
@@ -757,7 +767,7 @@ ${renderHeader('privacy')}
       <h2>1. Overview &amp; Our Commitment</h2>
     </div>
     <p style="color: var(--text-muted); line-height: 1.6;">
-      India Skills Focus ("ISF", "we", "us") is dedicated to protecting the privacy and personal data of event participants, students, startup founders, jury members, and volunteers. This Privacy Policy outlines what information is collected by the <strong>ISF Startup Jathara 2026</strong> mobile application and platform, the legal basis and purpose for processing, where it is stored, how long it is retained, and how you can exercise your rights or request deletion.
+      International Startup Foundation ("ISF", "we", "us") is dedicated to protecting the privacy and personal data of event participants, students, startup founders, jury members, and volunteers. This Privacy Policy outlines what information is collected by the <strong>ISF Startup Jathara 2026</strong> mobile application and platform, the legal basis and purpose for processing, where it is stored, how long it is retained, and how you can exercise your rights or request deletion.
     </p>
   </section>
 
@@ -933,11 +943,11 @@ ${renderHeader('delete')}
         </a>
 
         <p style="font-size:0.85rem; margin-bottom:6px;"><strong>Option B (Email Request):</strong></p>
-        <p style="font-size:0.85rem; margin-bottom:4px;"><strong>To:</strong> <a href="mailto:privacy@startupjathara.com">privacy@startupjathara.com</a></p>
+        <p style="font-size:0.85rem; margin-bottom:4px;"><strong>To:</strong> <a href="mailto:focustriggerautomation@gmail.com">focustriggerautomation@gmail.com</a></p>
         <p style="font-size:0.85rem; margin-bottom:10px;"><strong>Subject:</strong> <code>Account and Data Deletion Request</code></p>
         <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:14px;">Include your Registered Full Name, Email Address, and (optional) Pass Reference Code.</p>
         
-        <a href="mailto:privacy@startupjathara.com?subject=Account%20and%20Data%20Deletion%20Request&body=Hello%20ISF%20Privacy%20Desk,%0A%0APlease%20permanently%20delete%20my%20ISF%20Startup%20Jathara%202026%20account%20and%20all%20associated%20personal%20data.%0A%0ARegistered%20Full%20Name:%20%0ARegistered%20Email:%20%0A%0AThank%20you." class="btn btn-danger" style="width:100%;">
+        <a href="mailto:focustriggerautomation@gmail.com?subject=Account%20and%20Data%20Deletion%20Request&body=Hello%20ISF%20Privacy%20Desk,%0A%0APlease%20permanently%20delete%20my%20ISF%20Startup%20Jathara%202026%20account%20and%20all%20associated%20personal%20data.%0A%0ARegistered%20Full%20Name:%20%0ARegistered%20Email:%20%0A%0AThank%20you." class="btn btn-danger" style="width:100%;">
           ✉️ Send Deletion Request Email
         </a>
       </div>
