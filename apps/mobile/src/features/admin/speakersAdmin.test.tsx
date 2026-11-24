@@ -62,7 +62,7 @@ jest.mock('./contentRepository', () => ({
     existingProgrammeIds: jest.fn(async () => ({
       venues: new Set<string>(),
       drafts: new Set<string>(),
-      sessions: new Set(['sj26-18-1130-healthcare-life-sciences-roundtable']),
+      sessions: new Set(['sj26-1218-1045-roundtable-1']),
     })),
   },
 }));
@@ -165,29 +165,29 @@ describe('speakers admin', () => {
   });
 });
 
-describe('website programme import', () => {
-  it('adds the website programme as hidden venues and drafts after confirming', async () => {
+describe('final programme import', () => {
+  it('adds the final programme as hidden venues and drafts after confirming', async () => {
     await render(<ContentScreen />);
-    await fireEvent.press(screen.getByText('Add website programme as drafts'));
-    await waitFor(() => expect(repo.createSessionDraft).toHaveBeenCalledTimes(24));
-    expect(repo.saveVenue).toHaveBeenCalledTimes(14);
-    expect(repo.saveVenue).toHaveBeenCalledWith('mega-audi', expect.objectContaining({ published: false }));
+    await fireEvent.press(screen.getByText('Add final programme as drafts'));
+    await waitFor(() => expect(repo.createSessionDraft).toHaveBeenCalledTimes(32));
+    expect(repo.saveVenue).toHaveBeenCalledTimes(6);
+    expect(repo.saveVenue).toHaveBeenCalledWith('sj26-cse-building', expect.objectContaining({ published: false }));
     expect(repo.createSessionDraft).toHaveBeenCalledWith(
-      'sj26-18-1600-global-investors-gcc-connect-roundtable',
-      expect.objectContaining({ title: 'Global Investors & GCC Connect Roundtable' }),
+      'sj26-1218-1430-roundtable-3',
+      expect.objectContaining({ title: 'Roundtable 3: Global Investors and GCC Connects' }),
       'admin-1',
     );
     expect(repo.saveSessionDraft).not.toHaveBeenCalled();
     expect(repo.publishSession).not.toHaveBeenCalled();
-    expect(screen.getByText(/Added 24 drafts and 14 venues. 1 already existed/)).toBeTruthy();
+    expect(screen.getByText(/Added 32 drafts and 6 venues. 1 already existed/)).toBeTruthy();
   });
 
   it('skips a session that is already published', async () => {
     await render(<ContentScreen />);
-    await fireEvent.press(screen.getByText('Add website programme as drafts'));
+    await fireEvent.press(screen.getByText('Add final programme as drafts'));
     await waitFor(() => expect(screen.getByText(/already existed/)).toBeTruthy());
     expect(repo.createSessionDraft).not.toHaveBeenCalledWith(
-      'sj26-18-1130-healthcare-life-sciences-roundtable',
+      'sj26-1218-1045-roundtable-1',
       expect.anything(),
       expect.anything(),
     );
@@ -197,16 +197,16 @@ describe('website programme import', () => {
     // The screen's lists (mocked hooks) still show no venues or drafts, as they do for up to a minute
     // after a first import; the server already has them. Nothing that exists may be written again.
     repo.existingProgrammeIds.mockResolvedValueOnce({
-      venues: new Set(['mega-audi']),
-      drafts: new Set(['sj26-18-1430-pitches-by-selected-tribal-rural-junicorns']),
+      venues: new Set(['giet-mega-audi']),
+      drafts: new Set(['sj26-1218-0900-pitches']),
       sessions: new Set(),
     });
     await render(<ContentScreen />);
-    await fireEvent.press(screen.getByText('Add website programme as drafts'));
+    await fireEvent.press(screen.getByText('Add final programme as drafts'));
     await waitFor(() => expect(screen.getByText(/2 already existed/)).toBeTruthy());
-    expect(repo.saveVenue).not.toHaveBeenCalledWith('mega-audi', expect.anything());
+    expect(repo.saveVenue).not.toHaveBeenCalledWith('giet-mega-audi', expect.anything());
     expect(repo.createSessionDraft).not.toHaveBeenCalledWith(
-      'sj26-18-1430-pitches-by-selected-tribal-rural-junicorns',
+      'sj26-1218-0900-pitches',
       expect.anything(),
       expect.anything(),
     );

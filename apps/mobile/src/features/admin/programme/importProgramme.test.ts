@@ -19,57 +19,46 @@ const ist = (iso: string) => {
   return `${p.day} ${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')}`;
 };
 
-describe('the website programme', () => {
-  it('has the website programme', () => {
-    expect(SJ26_SESSIONS).toHaveLength(25);
-    expect(SJ26_VENUES).toHaveLength(14);
-    expect(SJ26_SESSIONS.filter((s) => s.kind === 'breakout')).toHaveLength(9);
-    expect(SJ26_SESSIONS.find((s) => s.id === 'sj26-18-1600-global-investors-gcc-connect-roundtable')).toMatchObject({
-      title: 'Global Investors & GCC Connect Roundtable',
-      kind: 'roundtable',
-      audienceCategories: ['investor'],
-    });
-    expect(SJ26_SESSIONS.find((s) => s.id === 'sj26-19-0900-forest-trekking-expedition')).toMatchObject({
-      isTentative: true,
-      timeConfirmed: false,
-    });
+describe('the final programme (Modified_Agenda, 24 Nov 2026)', () => {
+  it('has every item of the four-day agenda', () => {
+    expect(SJ26_SESSIONS).toHaveLength(33);
+    expect(SJ26_VENUES).toHaveLength(6);
+    expect(SJ26_SESSIONS.filter((s) => s.kind === 'roundtable').map((s) => s.title)).toEqual([
+      'Roundtable 1: Life Sciences',
+      'Roundtable 2: Agriculture & Food Safety',
+      'Roundtable 3: Global Investors and GCC Connects',
+      'Roundtable 4: Health Sciences',
+      'Roundtable 5: Taking Startup Jathara Forward',
+    ]);
+    expect(SJ26_SESSIONS.find((s) => s.id === 'sj26-1217-1400-demo-day')?.description).toContain(
+      '9. Cross-Disciplinary Innovation Showcase - CSE Classroom 2',
+    );
   });
 
-  it('uses the website times in IST', () => {
+  it('uses the agenda times in IST (dinners "onwards" end at 10:30 PM, owner decision)', () => {
     const at = (id: string) => SJ26_SESSIONS.find((s) => s.id === id)!;
-    expect([
-      ist(at('sj26-17-1330-agritech-food-safety-sector-breakout').startAt),
-      ist(at('sj26-17-1330-agritech-food-safety-sector-breakout').endAt),
-    ]).toEqual(['17 13:30', '17 17:30']);
-    expect([
-      ist(at('sj26-18-0930-inauguration-ceremony-awards-function').startAt),
-      ist(at('sj26-18-0930-inauguration-ceremony-awards-function').endAt),
-    ]).toEqual(['18 09:30', '18 11:25']);
-    expect([
-      ist(at('sj26-18-2000-networking-dinner').startAt),
-      ist(at('sj26-18-2000-networking-dinner').endAt),
-    ]).toEqual(['18 20:00', '18 22:00']);
-    expect([
-      ist(at('sj26-20-1130-early-lunch-scheduled-departures').startAt),
-      ist(at('sj26-20-1130-early-lunch-scheduled-departures').endAt),
-    ]).toEqual(['20 11:30', '20 12:00']);
+    const span = (id: string) => [ist(at(id).startAt), ist(at(id).endAt)];
+    expect(span('sj26-1217-0730-breakfast')).toEqual(['17 07:30', '17 08:30']);
+    expect(span('sj26-1217-1400-demo-day')).toEqual(['17 14:00', '17 17:30']);
+    expect(span('sj26-1217-2030-cxo-dinner')).toEqual(['17 20:30', '17 22:30']);
+    expect(span('sj26-1218-1430-roundtable-3')).toEqual(['18 14:30', '18 15:45']);
+    expect(span('sj26-1218-2000-dinner')).toEqual(['18 20:00', '18 22:30']);
+    expect(span('sj26-1219-1000-forest-tracking')).toEqual(['19 10:00', '19 16:00']);
+    expect(span('sj26-1220-1230-early-lunch')).toEqual(['20 12:30', '20 14:00']);
   });
 
-  it('every session parses as a draft and points at a listed venue', () => {
+  it('every session parses as a draft and points at a listed venue or none', () => {
     const venueIds = new Set(SJ26_VENUES.map((v) => v.id));
     for (const s of SJ26_SESSIONS) {
       expect(sessionDraftInput.safeParse(s).success).toBe(true);
-      expect(venueIds.has(s.venueId ?? '')).toBe(true);
+      if (s.venueId !== null) expect(venueIds.has(s.venueId)).toBe(true);
     }
     for (const v of SJ26_VENUES) expect(venueInput.safeParse(v.input).success).toBe(true);
-    expect(new Set(SJ26_SESSIONS.map((s) => s.id)).size).toBe(25);
+    expect(new Set(SJ26_SESSIONS.map((s) => s.id)).size).toBe(33);
   });
 
-  it('marks Saturday and Sunday tentative, as the website does', () => {
-    for (const s of SJ26_SESSIONS) {
-      const weekend = s.id.startsWith('sj26-19-') || s.id.startsWith('sj26-20-');
-      expect(s.isTentative).toBe(weekend);
-    }
+  it('is final: every time confirmed, nothing tentative', () => {
+    for (const s of SJ26_SESSIONS) expect(s).toMatchObject({ isTentative: false, timeConfirmed: true });
   });
 
   it('venues are added hidden and unconfirmed', () => {
@@ -79,27 +68,18 @@ describe('the website programme', () => {
 
 describe('importing the programme', () => {
   it('adds only what is missing and never overwrites', async () => {
-    const repo = fakeRepo({
-      venues: ['mega-audi'],
-      drafts: ['sj26-18-1430-pitches-by-selected-tribal-rural-junicorns'],
-    });
+    const repo = fakeRepo({ venues: ['giet-mega-audi'], drafts: ['sj26-1218-1430-roundtable-3'] });
     const result = await importProgramme(repo);
-    expect(result).toEqual({ venuesAdded: 13, draftsAdded: 24, skipped: 2 });
-    expect(repo.saveVenue).not.toHaveBeenCalledWith('mega-audi', expect.anything());
-    expect(repo.saveSessionDraft).not.toHaveBeenCalledWith(
-      'sj26-18-1430-pitches-by-selected-tribal-rural-junicorns',
-      expect.anything(),
-    );
+    expect(result).toEqual({ venuesAdded: 5, draftsAdded: 32, skipped: 2 });
+    expect(repo.saveVenue).not.toHaveBeenCalledWith('giet-mega-audi', expect.anything());
+    expect(repo.saveSessionDraft).not.toHaveBeenCalledWith('sj26-1218-1430-roundtable-3', expect.anything());
   });
 
   it('skips sessions that are already published', async () => {
-    const repo = fakeRepo({ sessions: ['sj26-18-0800-registration-networking-over-breakfast'] });
+    const repo = fakeRepo({ sessions: ['sj26-1218-0800-breakfast'] });
     const result = await importProgramme(repo);
-    expect(result.draftsAdded).toBe(24);
-    expect(repo.saveSessionDraft).not.toHaveBeenCalledWith(
-      'sj26-18-0800-registration-networking-over-breakfast',
-      expect.anything(),
-    );
+    expect(result.draftsAdded).toBe(32);
+    expect(repo.saveSessionDraft).not.toHaveBeenCalledWith('sj26-1218-0800-breakfast', expect.anything());
   });
 
   it('adds venues before the drafts that use them', async () => {

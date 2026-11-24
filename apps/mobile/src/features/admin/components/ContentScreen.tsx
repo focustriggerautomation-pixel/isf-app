@@ -68,11 +68,11 @@ function ScheduleSection({
   const venues = useAdminVenues();
   const [busy, setBusy] = useState<string | null>(null);
 
-  /** The website programme (owner decision D2), as hidden venues and drafts. Never overwrites anything. */
+  /** The final programme (sj26Programme.ts), as hidden venues and drafts. Never overwrites anything. */
   const addProgramme = async () => {
     const ok = await confirmAction(
-      'Add the website programme as drafts?',
-      'Adds the startupjathara.com programme as session drafts and hidden venues. Anything that already exists is left as it is. Nothing is published.',
+      'Add the final programme as drafts?',
+      'Adds the final agenda (17–20 December 2026) as session drafts and hidden venues. Anything that already exists is left as it is. Nothing is published.',
       'Add drafts',
     );
     if (!ok) return;
@@ -134,7 +134,7 @@ function ScheduleSection({
         onPress={() => router.push('/(admin)/session-form' as Href)}
       />
       <Button
-        label="Add website programme as drafts"
+        label="Add final programme as drafts"
         icon="download-outline"
         variant="secondary"
         loading={busy === 'programme'}

@@ -38,7 +38,10 @@ export function EventInfoScreen({ showBack = false }: { showBack?: boolean }) {
               <AppText variant="title">{e.name}</AppText>
               <KeyValue label="Organiser" value={e.organiser} />
               <KeyValue label="Host" value={e.host} />
-              <KeyValue label="Welcome dinner" value={day(e.welcomeDinnerDate)} />
+              {/* Only a day before the main event has its own line (the final agenda starts on Day 1). */}
+              {e.welcomeDinnerDate && e.welcomeDinnerDate < e.startDate ? (
+                <KeyValue label={e.preEventLabel ?? 'Before the main event'} value={day(e.welcomeDinnerDate)} />
+              ) : null}
               <KeyValue label="Main event" value={`${day(e.startDate)} – ${day(e.endDate)}`} />
               <AppText tone="muted">{e.summary}</AppText>
             </Card>
