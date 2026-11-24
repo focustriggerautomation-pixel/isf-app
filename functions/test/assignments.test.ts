@@ -83,11 +83,12 @@ describe('visitor–volunteer assignment (§6.3)', () => {
     );
   });
 
+  it('any registration desk account assigns, with no extra permission (owner decision, 24 Nov 2026)', async () => {
+    const res = await call(assignVolunteer, deskNoCap, { registrationId, volunteerUserId: vol1.uid });
+    expect((await assignments())[0]).toMatchObject({ id: res.assignmentId, status: 'active' });
+  });
+
   it('rejects unauthorised assignment changes (§13.5)', async () => {
-    await expectError(
-      call(assignVolunteer, deskNoCap, { registrationId, volunteerUserId: vol1.uid }),
-      'permission-denied',
-    );
     await expectError(call(assignVolunteer, lead, { registrationId, volunteerUserId: vol1.uid }), 'permission-denied');
     await expectError(call(assignVolunteer, vol1, { registrationId, volunteerUserId: vol1.uid }), 'permission-denied');
     await expectError(

@@ -50,7 +50,9 @@ export const CAPABILITY_LABELS: Record<Capability, string> = {
 
 /** Which role may hold which capability. */
 export const CAPABILITY_ROLES: Record<Capability, readonly Role[]> = {
-  assignVisitors: ['desk'],
+  // No longer granted per person: every desk account assigns volunteers (owner decision, 24 Nov 2026).
+  // Kept so profiles that still hold it stay valid.
+  assignVisitors: [],
   approveTasks: ['lead'],
   // Content approver (R-08); who holds it is for the organisers to name (HQ-09).
   approveHelpdeskContent: ['faculty', 'desk', 'lead'],
@@ -72,6 +74,11 @@ export const TEAMS = [
 ] as const;
 export type TeamId = (typeof TEAMS)[number]['id'];
 export const TEAM_IDS = TEAMS.map((t) => t.id) as unknown as readonly [TeamId, ...TeamId[]];
+/** Rows per team import file (importTeamsCsv). */
+export const TEAM_IMPORT_MAX_ROWS = 500;
+/** A person's place in a team in the team import: member or lead (team_memberships) or faculty coordinator. */
+export const TEAM_POSITIONS = ['member', 'lead', 'coordinator'] as const;
+export type TeamPosition = (typeof TEAM_POSITIONS)[number];
 /** Team that handles visitors without an assigned volunteer. */
 export const HELPDESK_TEAM_ID: TeamId = 'registration';
 /** Team that receives staffing requests. */
@@ -292,6 +299,7 @@ export const FUNCTION_NAMES = {
   reassignCoordinator: 'reassignCoordinator',
   updateTeam: 'updateTeam',
   setTeamMembership: 'setTeamMembership',
+  importTeamsCsv: 'importTeamsCsv',
   upsertShift: 'upsertShift',
   recordAttendance: 'recordAttendance',
   publishSession: 'publishSession',

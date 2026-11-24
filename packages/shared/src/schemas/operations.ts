@@ -139,6 +139,12 @@ export const setTeamMembershipInput = z.object({
 });
 export type SetTeamMembershipInput = z.infer<typeof setTeamMembershipInput>;
 
+/** Super Admin: create the teams and fill them from the organisers' list (columns team, email, name, position). */
+export const importTeamsCsvInput = z.object({
+  csv: z.string().min(1, 'The file is empty').max(1_000_000, 'CSV is larger than 1 MB; split it into several files'),
+});
+export type ImportTeamsCsvInput = z.infer<typeof importTeamsCsvInput>;
+
 export const upsertShiftInput = z
   .object({
     shiftId: docId.optional(),

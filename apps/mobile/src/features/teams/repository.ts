@@ -1,5 +1,11 @@
 /** Teams and the staff directory (§9.2, §10.3). Configuration changes go through the `api` Edge Function. */
-import { FUNCTION_NAMES, type SetTeamMembershipInput, type UpdateTeamInput } from '@isf/shared';
+import {
+  FUNCTION_NAMES,
+  type ImportTeamsCsvInput,
+  type SetTeamMembershipInput,
+  type TeamImportResult,
+  type UpdateTeamInput,
+} from '@isf/shared';
 import type { Subscribe } from '@/lib/offline';
 import { strings, type Row } from '@/lib/rows';
 import { callFunction, getSupabase, unwrap, unwrapRows, watchTable } from '@/lib/supabase';
@@ -87,4 +93,7 @@ export const teamsRepository = {
   update: (input: UpdateTeamInput) => callFunction<UpdateTeamInput, { ok: true }>(FUNCTION_NAMES.updateTeam, input),
   setMembership: (input: SetTeamMembershipInput) =>
     callFunction<SetTeamMembershipInput, { ok: true; changed: boolean }>(FUNCTION_NAMES.setTeamMembership, input),
+  /** Super Admin: create the teams and place people from a CSV (team, email, name, position). */
+  importCsv: (csv: string) =>
+    callFunction<ImportTeamsCsvInput, TeamImportResult>(FUNCTION_NAMES.importTeamsCsv, { csv }),
 };

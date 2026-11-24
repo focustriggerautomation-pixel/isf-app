@@ -7,7 +7,7 @@ The live project is `ftbakkgugnhzjesvivgy` (isf-app).
 
 | Problem | Cause | Fix | Goes live with |
 | --- | --- | --- | --- |
-| "New task" fails with "Team not found" | `public.teams` was empty on the live project: only the development seed created teams, and it refuses production | Migration `20261124000000_operational_teams.sql` adds the eight teams (changes no existing row) | Applying the migration |
+| "New task" fails with "Team not found" | `public.teams` was empty on the live project: only the development seed created teams, and it refuses production | Super Admin → More → Teams → **Import teams (CSV)** (`importTeamsCsv`, owner decision 24 Nov 2026 instead of a migration): creates the eight teams and places members, leads and coordinators; "Download template" gives a file that creates all eight as it is | Redeploying the `api` function and the new app build |
 | In-app account deletion fails for every user | Hosted Supabase refuses SQL deletes on `storage.objects` (trigger `protect_delete`); the deletion ran one inside its transaction | Evidence photos are removed through the Storage API (`StorageAdmin`), which also deletes the files; the test database now has the same trigger | Redeploying the `api` function |
 | Sign-up and password reset refused by Auth after the form accepted the password | The live project requires lower- and upper-case letters, a digit and a symbol; the app only checked the length | Shared rule `PASSWORD_RULE_HINT` in `packages/shared/src/schemas/auth.ts`; hints and the error say what is needed; `supabase/config.toml` matches | New app build |
 | No way to see a typed password | | Eye button on every password field (`TextField`) | New app build |
@@ -18,15 +18,15 @@ The live project is `ftbakkgugnhzjesvivgy` (isf-app).
 
 ## Owner actions before submitting to Play
 
-1. **Apply the migration** (Supabase dashboard → SQL editor, or `npx supabase db push`):
-   `supabase/migrations/20261124000000_operational_teams.sql`.
-2. **Redeploy the `api` function**: `npm run functions:deploy` (after `npx supabase login` and
+1. **Redeploy the `api` function**: `npm run functions:deploy` (after `npx supabase login` and
    `npx supabase link --project-ref ftbakkgugnhzjesvivgy`). Or add the repository secrets
    `SUPABASE_ACCESS_TOKEN` and `SUPABASE_PROJECT_REF` so the "Deploy Edge Functions" workflow
    deploys; until now every run of it skipped because they are missing.
-3. **Finish the Play reviewer volunteer**: re-run `npm run provision:reviewers` (it stopped at
-   the team membership because there were no teams), or add reviewer-volunteer to the
-   Registration team in the app and give it a task.
+2. **Create the teams**: Super Admin → More → Teams → Import teams (CSV), with the template or
+   the organisers' list (`docs/samples/teams-import-sample.csv` shows the format).
+3. **Finish the Play reviewer volunteer**: once the teams exist, re-run `npm run provision:reviewers`
+   (it stopped at the team membership because there were no teams), or import a row
+   `Registration & Helpdesk,reviewer-volunteer@review.isf.local,,member` and give it a task.
 4. **Host the privacy and deletion pages**: Google Play does not host them; Play Console asks
    for links to pages already on the web. Publish the `_site` folder built by
    `npm run build:static` (Vercel, GitHub Pages or the event website), then enter

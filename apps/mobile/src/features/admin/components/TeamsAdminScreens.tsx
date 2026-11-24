@@ -24,6 +24,7 @@ import { toUserMessage } from '@/lib/errors';
 import { formatDateTime } from '@/lib/time';
 import { useTheme } from '@/theme';
 import { useAuditLog } from '../hooks/useAdmin';
+import { ImportTeamsCard } from './ImportTeamsCard';
 
 /** Super Admin: the eight operational teams (§9.2, §10.3). */
 export function TeamsAdminScreen() {
@@ -31,7 +32,12 @@ export function TeamsAdminScreen() {
   const teams = useAllTeams();
   return (
     <Screen title="Teams" subtitle="Leads, faculty coordinators and members" showBack onRefresh={teams.refresh}>
-      <ResourceView resource={teams} isEmpty={(l) => l.length === 0} empty={{ title: 'No teams configured' }}>
+      <ImportTeamsCard />
+      <ResourceView
+        resource={teams}
+        isEmpty={(l) => l.length === 0}
+        empty={{ title: 'No teams yet', message: 'Import the team list above to create them.' }}
+      >
         {(list) =>
           list.map((t) => (
             <ListRow
